@@ -27,7 +27,7 @@
             <span id="content"> </span>
             <div class="title">
                 <h1>Upload a file to Interclip</h1>
-                <p class="note">Upload any file type that's under 1GB</p>
+                <p class="note">Upload any file type up to <?php echo $user !== false ? '100 GB' : '1 GB'; ?></p>
                 <div class="server-container" hidden>
                     Upload to
                     <select id="provider">
@@ -35,8 +35,8 @@
                         <option value="iclip" selected>Interclip Storage Server</option>
                     </select>
                 </div>
-                <?php if ($isStaff) : ?>
-
+                <?php if ($user === false) : ?>
+                    <p class="note"><a href="<?php echo ROOT ?>/login">Sign in</a> to upload files up to 100 GB.</p>
                 <?php endif; ?>
 
                 <div class="container--tabs">

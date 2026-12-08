@@ -1,6 +1,7 @@
 <?php
 
 include_once 'includes/lib/init.php';
+include_once 'includes/lib/auth.php';
 include_once 'includes/lib/upload.php';
 include_once 'includes/anti-csrf.php';
 include_once 'includes/components/rate.php';
@@ -27,7 +28,7 @@ $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) {
     uploadApiResponse(400, ['status' => 'error', 'result' => 'invalid JSON body']);
 }
-if (!validateCsrfToken(csrfTokenFromRequest())) {
+if (!validateCsrfToken(csrfTokenFromRequest()) && !validUploadContinuation($body, $_SESSION, csrfTokenFromRequest(), time())) {
     uploadApiResponse(403, ['status' => 'error', 'result' => 'invalid or expired CSRF token']);
 }
 enforceRateLimit('upload-presign', 30, 60);
@@ -40,12 +41,17 @@ try {
 }
 
 try {
+    if (isset($body['action'])) {
+        require __DIR__ . '/multipart.php';
+        exit;
+    }
     $name = $body['name'] ?? null;
     $type = $body['type'] ?? '';
     if (!validUploadMetadata($name, $type)) {
         uploadApiResponse(400, ['status' => 'error', 'result' => 'invalid file metadata']);
     }
-    if (!validUploadSize($body['size'] ?? null)) {
+    // Files larger than 1 GiB use multipart uploads.
+    if (!validUploadSize($body['size'] ?? null, false)) {
         uploadApiResponse(413, ['status' => 'error', 'result' => 'file size is outside the allowed range']);
     }
     uploadApiResponse(200, $storage->presignSmallFile($name, $type, $body['size']));

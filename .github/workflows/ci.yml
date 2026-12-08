@@ -55,4 +55,6 @@ jobs:
         run: yarn build
 
       - name: 🧪 Run tests
-        run: ./vendor/bin/pest
+        run: |
+          ./vendor/bin/pest
+          yarn test:uploads

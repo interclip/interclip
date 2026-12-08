@@ -6,7 +6,8 @@
   "scripts": {
     "build": "esbuild `find ./js \\( -name '*.ts' -o -name '*.js' \\)` --outdir=out --bundle --minify && yarn compile:styles --style compressed --no-source-map",
     "compile:styles": "sass scss/:css/",
-    "dev": "esbuild `find ./js \\( -name '*.ts' -o -name '*.js' \\)` --outdir=out --bundle --sourcemap --watch"
+    "dev": "esbuild `find ./js \\( -name '*.ts' -o -name '*.js' \\)` --outdir=out --bundle --sourcemap --watch",
+    "test:uploads": "vitest run tests/Frontend"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6",
@@ -15,7 +16,9 @@
     "prettier": "^3.9.5",
     "qrcode": "^1.5.4",
     "sass": "^1.101.0",
-    "sweetalert2": "^11.26.25"
+    "sweetalert2": "^11.26.25",
+    "vite": "^8.4.2",
+    "vitest": "^4"
   },
   "dependencies": {
     "zod": "^4.4.3"

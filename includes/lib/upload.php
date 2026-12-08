@@ -7,10 +7,18 @@ use Aws\Credentials\CredentialsInterface;
 use Aws\Signature\SignatureTrait;
 
 const ANONYMOUS_UPLOAD_LIMIT = 1024 ** 3;
+const ACCOUNT_UPLOAD_LIMIT = 100 * ANONYMOUS_UPLOAD_LIMIT;
+const UPLOAD_PART_SIZE = 256 * 1024 ** 2;
+const UPLOAD_GRANT_LIFETIME = 72 * 60 * 60;
 
-function validUploadSize(mixed $size): bool
+function uploadSizeLimit(bool $authenticated): int
 {
-    return is_int($size) && $size > 0 && $size <= ANONYMOUS_UPLOAD_LIMIT;
+    return $authenticated ? ACCOUNT_UPLOAD_LIMIT : ANONYMOUS_UPLOAD_LIMIT;
+}
+
+function validUploadSize(mixed $size, bool $authenticated): bool
+{
+    return is_int($size) && $size > 0 && $size <= uploadSizeLimit($authenticated);
 }
 
 function validUploadMetadata(mixed $name, mixed $type): bool
@@ -18,6 +26,18 @@ function validUploadMetadata(mixed $name, mixed $type): bool
     return is_string($name) && trim($name) !== '' && strlen($name) <= 255
         && !in_array($name, ['.', '..'], true) && !preg_match('/[\x00-\x1F\x7F\/\\\\]/', $name)
         && is_string($type) && strlen($type) <= 255 && !preg_match('/[\x00-\x1F\x7F]/', $type);
+}
+
+// A specific upload can outlive the page's CSRF expiry, but still requires both
+// the original session CSRF secret and its unexpired, session-owned upload grant.
+function validUploadContinuation(array $body, array $session, ?string $csrf, int $now): bool
+{
+    $ticket = $body['ticket'] ?? null;
+    return in_array($body['action'] ?? null, ['parts', 'complete', 'abort', 'status'], true)
+        && is_string($ticket) && preg_match('/\A[a-f0-9]{64}\z/D', $ticket) === 1
+        && is_string($csrf) && is_string($session['token'] ?? null)
+        && hash_equals($session['token'], $csrf)
+        && ($session['multipart_uploads'][hash('sha256', $ticket)]['expires'] ?? 0) > $now;
 }
 
 function uploadStorageConfig(array $env): array
@@ -44,6 +64,7 @@ function createUploadStorage(array $env): UploadStorage
         'endpoint' => 'https://' . $config['host'],
         'use_path_style_endpoint' => true,
         'signature_version' => 'v4',
+        'signature_provider' => static fn ($version, $service, $region) => new UploadSignatureV4($service, $region),
         'credentials' => ['key' => $config['key'], 'secret' => $config['secret']],
         'http' => ['connect_timeout' => 5, 'timeout' => 60],
         'retries' => 2,
@@ -52,8 +73,20 @@ function createUploadStorage(array $env): UploadStorage
     ]), $config['bucket']);
 }
 
-// Wasabi compares POST condition values without decoding JSON slash/Unicode escapes.
-// Keep the SDK's conditions and credential scope, but sign the interoperable encoding.
+// The SDK normally omits Content-Length from signatures. Bind it for browser
+// Blob PUTs so a part URL cannot be used to store a larger body than authorized.
+final class UploadSignatureV4 extends \Aws\Signature\S3SignatureV4
+{
+    protected function getHeaderBlacklist()
+    {
+        $headers = parent::getHeaderBlacklist();
+        unset($headers['content-length']);
+        return $headers;
+    }
+}
+
+// Wasabi does not like condition values that encode characters in its policy JSON.
+// We decode and encode again without escaping slashes and unicode, and hope for the best.
 final class StoragePostObjectV4 extends PostObjectV4
 {
     use SignatureTrait;
@@ -79,7 +112,7 @@ final class UploadStorage
 
     public function presignSmallFile(string $name, string $type, int $size): array
     {
-        if (!validUploadSize($size) || !validUploadMetadata($name, $type)) {
+        if (!validUploadSize($size, false) || !validUploadMetadata($name, $type)) {
             throw new InvalidArgumentException('Invalid file metadata or size.');
         }
         $key = $this->objectKey($name);
@@ -91,9 +124,76 @@ final class UploadStorage
         return ['url' => $post->getFormAttributes()['action'], 'fields' => $post->getFormInputs()];
     }
 
+    public function startMultipart(string $name, string $type, int $size, bool $authenticated, int $now): array
+    {
+        if (!$authenticated || !validUploadSize($size, true) || !validUploadMetadata($name, $type)) {
+            throw new InvalidArgumentException('A signed-in account and valid file metadata are required.');
+        }
+        $key = $this->objectKey($name);
+        $result = $this->s3->createMultipartUpload([
+            'Bucket' => $this->bucket, 'Key' => $key,
+            'ContentType' => $type === '' ? 'application/octet-stream' : $type,
+        ]);
+        if (!is_string($result['UploadId']) || $result['UploadId'] === '') {
+            throw new RuntimeException('Storage returned an invalid upload ID.');
+        }
+        return ['key' => $key, 'uploadId' => $result['UploadId'], 'size' => $size, 'expires' => $now + UPLOAD_GRANT_LIFETIME, 'state' => 'active'];
+    }
+
+    public function signedParts(array $grant, int $firstPart): array
+    {
+        $count = (int) ceil($grant['size'] / UPLOAD_PART_SIZE);
+        if ($firstPart < 1 || $firstPart > $count || $grant['state'] !== 'active') {
+            throw new InvalidArgumentException('Invalid upload part.');
+        }
+        $parts = [];
+        for ($part = $firstPart; $part <= min($firstPart + 15, $count); $part++) {
+            $command = $this->s3->getCommand('UploadPart', $this->uploadParameters($grant) + [
+                'PartNumber' => $part, 'ContentLength' => $this->partSize($grant['size'], $part),
+            ]);
+            $parts[] = ['part' => $part, 'url' => (string) $this->s3->createPresignedRequest($command, '+15 minutes')->getUri()];
+        }
+        return ['parts' => $parts];
+    }
+
+    public function completeMultipart(array $grant): void
+    {
+        $parameters = $this->uploadParameters($grant);
+        // Check storage's sizes/ETags, never the browser's. 100 GiB is at most 400 parts.
+        $result = $this->s3->listParts($parameters + ['MaxParts' => 1000]);
+        $parts = $result['Parts'] ?? [];
+        if ($result['IsTruncated'] || count($parts) !== (int) ceil($grant['size'] / UPLOAD_PART_SIZE)) {
+            throw new InvalidArgumentException('Upload is incomplete.');
+        }
+        $verified = [];
+        foreach ($parts as $index => $part) {
+            if (($part['PartNumber'] ?? null) !== $index + 1
+                || filter_var($part['Size'] ?? null, FILTER_VALIDATE_INT) !== $this->partSize($grant['size'], $index + 1)
+                || !is_string($part['ETag'] ?? null) || $part['ETag'] === '') {
+                throw new InvalidArgumentException('Upload has an invalid part size.');
+            }
+            $verified[] = ['PartNumber' => $part['PartNumber'], 'ETag' => $part['ETag']];
+        }
+        $this->s3->completeMultipartUpload($parameters + ['MultipartUpload' => ['Parts' => $verified]]);
+    }
+
+    public function abortMultipart(array $grant): void
+    {
+        $this->s3->abortMultipartUpload($this->uploadParameters($grant));
+    }
+
+    private function uploadParameters(array $grant): array
+    {
+        return ['Bucket' => $this->bucket, 'Key' => $grant['key'], 'UploadId' => $grant['uploadId']];
+    }
+
     private function objectKey(string $name): string
     {
         return 'fn' . bin2hex(random_bytes(16)) . '/' . $name;
     }
 
+    private function partSize(int $size, int $part): int
+    {
+        return min(UPLOAD_PART_SIZE, $size - ($part - 1) * UPLOAD_PART_SIZE);
+    }
 }

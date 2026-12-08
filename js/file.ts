@@ -1,3 +1,4 @@
+import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
 import { a11yClick, alertUser } from "./menu";
 import { formatBytes } from "./lib/utils";
 import { initTabs } from "./lib/tabs";
@@ -51,6 +52,7 @@ const showError = async (message: string) => {
 declare global {
   const csrfToken: string;
   const fileUploadHost: string;
+  const fileUploadLimit: number;
   let fileOver: boolean;
 }
 
@@ -148,6 +150,40 @@ const presignedUploadSchema = object({
 });
 
 export async function uploadFile(file: File) {
+  if (file.size < 1 || file.size > fileUploadLimit) {
+    return await showError(
+      `Files must be between 1 byte and ${formatBytes(fileUploadLimit)}.`,
+    );
+  }
+  if (file.size > 1024 ** 3) {
+    const controller = new AbortController();
+    modal.showModal();
+    setProgressElementsVisibility("visible");
+    updatePercentage(0);
+    fileProgress.innerText = "Preparing upload";
+    registerDomAction(cancelUploadButton, () => controller.abort());
+    modal.onclose = () => controller.abort();
+    try {
+      const url = await uploadMultipart(file, {
+        endpoint: `${root}/api/file`,
+        csrf: csrfToken,
+        signal: controller.signal,
+        progress: (loaded) => {
+          updatePercentage((loaded / file.size) * 100);
+          fileProgress.innerText = `${formatBytes(loaded)} / ${formatBytes(file.size)}`;
+        },
+      });
+      modal.onclose = null;
+      showCode(url);
+    } catch (error) {
+      if (controller.signal.aborted) modal.close();
+      else
+        await showError(
+          error instanceof Error ? error.message : "Upload failed",
+        );
+    }
+    return;
+  }
   const formData = new FormData();
   formData.append("uploaded_file", file);
 
@@ -284,7 +320,7 @@ export async function uploadFile(file: File) {
       } else {
         const [prefix, ...key] = fields.key.split("/");
         showCode(
-          `https://files.interclip.app/${prefix}/${encodeURIComponent(key.join("/"))}`,
+          `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
         );
       }
     };
