@@ -5,6 +5,7 @@
   include_once "lib/functions.php";
   include_once "anti-csrf.php";
 
+  include_once __DIR__ . '/lib/upload.php';
   $menuCsrfToken = store();
 
   $index = 0;
@@ -69,6 +70,7 @@
 </header>
 
 <script data-cfasync="false" nonce="<?php echo htmlspecialchars(cspNonce(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+  const fileUploadLimit = <?php echo json_encode(uploadSizeLimit($user !== false)) ?>;
   const loggedIn = <?php echo json_encode($user !== false) ?>;
   const isAdmin = <?php echo json_encode($isStaff) ?>;
   const version = <?php echo json_encode($releaseName ?? '') ?>;
