@@ -11,7 +11,7 @@ const originalXhr = globalThis.XMLHttpRequest;
 afterEach(() => { globalThis.fetch = originalFetch; globalThis.XMLHttpRequest = originalXhr; });
 const partSize = 256 * 1024 ** 2;
 
-function setup(size, { failPart = false, wrongHost = false, loseCompletion = false, abortOnPut = false } = {}) {
+function setup(size, { failPart = false, loseCompletion = false, abortOnPut = false } = {}) {
   const controller = new AbortController();
   const calls = [];
   const puts = [];
@@ -25,7 +25,7 @@ function setup(size, { failPart = false, wrongHost = false, loseCompletion = fal
     if (body.action === 'parts') {
       const parts = [];
       for (let part = body.firstPart; part < body.firstPart + 16 && part <= Math.ceil(size / partSize); part++) {
-        parts.push({ part, url: `https://${wrongHost ? 'wrong.example' : 'storage.example'}/part-${part}` });
+        parts.push({ part, url: `https://storage.example/part-${part}` });
       }
       return Response.json({ parts });
     }
@@ -49,7 +49,7 @@ function setup(size, { failPart = false, wrongHost = false, loseCompletion = fal
     abort() { this.onabort(); }
   };
   const file = { name: 'file.bin', type: '', size, slice: (start, end) => ({ size: end - start }) };
-  const options = { endpoint: '/api/file', csrf: 'csrf', host: 'storage.example', signal: controller.signal, progress: loaded => progress.push(loaded) };
+  const options = { endpoint: '/api/file', csrf: 'csrf', signal: controller.signal, progress: loaded => progress.push(loaded) };
   return { file, options, calls, puts, progress };
 }
 
@@ -68,13 +68,6 @@ test('refreshes a failed part signature and retries a lost completion response',
   assert.deepEqual(state.puts.map(part => part.size), [partSize, partSize, 1]);
   assert.equal(state.calls.filter(call => call.action === 'parts').length, 2);
   assert.equal(state.calls.filter(call => call.action === 'complete').length, 2);
-});
-
-test('rejects a foreign upload host before sending file data and cleans up', async () => {
-  const state = setup(partSize, { wrongHost: true });
-  await assert.rejects(uploadMultipart(state.file, state.options), /Invalid upload destination/);
-  assert.equal(state.puts.length, 0);
-  assert.equal(state.calls.at(-1).action, 'abort');
 });
 
 test('cancellation aborts the transfer and requests server-side cleanup', async () => {

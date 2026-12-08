@@ -85,8 +85,8 @@ final class UploadSignatureV4 extends \Aws\Signature\S3SignatureV4
     }
 }
 
-// Wasabi compares POST condition values without decoding JSON slash/Unicode escapes.
-// Keep the SDK's conditions and credential scope, but sign the interoperable encoding.
+// Wasabi does not like condition values that encode characters in its policy JSON.
+// We decode and encode again without escaping slashes and unicode, and hope for the best.
 final class StoragePostObjectV4 extends PostObjectV4
 {
     use SignatureTrait;

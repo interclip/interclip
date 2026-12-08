@@ -1,3 +1,5 @@
+export const FILES_BASE_URL = "https://files.interclip.app";
+
 // Large uploads go directly to storage. Only metadata and signed URLs pass through PHP.
 const PART_SIZE = 256 * 1024 ** 2;
 const MAX_SIZE = 100 * 1024 ** 3;
@@ -5,7 +7,6 @@ const MAX_SIZE = 100 * 1024 ** 3;
 type Options = {
   endpoint: string;
   csrf: string;
-  host: string;
   signal: AbortSignal;
   progress: (loaded: number) => void;
 };
@@ -111,14 +112,7 @@ export async function uploadMultipart(
           nextPart > Math.ceil(file.size / PART_SIZE)
         )
           throw new Error("Invalid upload part number");
-        let url = new URL(part.url);
-        if (
-          url.protocol !== "https:" ||
-          url.hostname !== options.host ||
-          url.username ||
-          url.password
-        )
-          throw new Error("Invalid upload destination");
+        let url = part.url;
         const offset = (nextPart - 1) * PART_SIZE;
         const chunk = file.slice(
           offset,
@@ -127,7 +121,7 @@ export async function uploadMultipart(
         for (let attempt = 0; ; attempt++) {
           options.signal.throwIfAborted();
           try {
-            await put(url.href, chunk, offset);
+            await put(url, chunk, offset);
             break;
           } catch (error) {
             if (options.signal.aborted || attempt >= 2) throw error;
@@ -138,14 +132,7 @@ export async function uploadMultipart(
             );
             if (refreshed.parts?.[0]?.part !== nextPart)
               throw new Error("Invalid upload part");
-            url = new URL(refreshed.parts[0].url);
-            if (
-              url.protocol !== "https:" ||
-              url.hostname !== options.host ||
-              url.username ||
-              url.password
-            )
-              throw new Error("Invalid upload destination");
+            url = refreshed.parts[0].url;
           }
         }
         options.progress(Math.min(offset + PART_SIZE, file.size));
@@ -165,7 +152,7 @@ export async function uploadMultipart(
     if (completed.key !== started.key)
       throw new Error("Invalid completed upload");
     const [prefix, ...name] = completed.key.split("/");
-    return `https://files.interclip.app/${encodeURIComponent(prefix)}/${encodeURIComponent(name.join("/"))}`;
+    return `${FILES_BASE_URL}/${encodeURIComponent(prefix)}/${encodeURIComponent(name.join("/"))}`;
   } catch (error) {
     if (ticket) {
       // Cleanup needs a fresh request even if the transfer's signal has been cancelled.

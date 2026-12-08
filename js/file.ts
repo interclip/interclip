@@ -1,4 +1,4 @@
-import { uploadMultipart } from "./lib/multipart-upload";
+import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
 import { a11yClick, alertUser } from "./menu";
 import { formatBytes } from "./lib/utils";
 import { initTabs } from "./lib/tabs";
@@ -152,7 +152,7 @@ const presignedUploadSchema = object({
 export async function uploadFile(file: File) {
   if (file.size < 1 || file.size > fileUploadLimit) {
     return await showError(
-      `Files must be between 1 byte and ${formatBytes(fileUploadLimit)}.${loggedIn ? "" : " Sign in to upload files up to 100 GB."}`,
+      `Files must be between 1 byte and ${formatBytes(fileUploadLimit)}.`,
     );
   }
   if (file.size > 1024 ** 3) {
@@ -167,7 +167,6 @@ export async function uploadFile(file: File) {
       const url = await uploadMultipart(file, {
         endpoint: `${root}/api/file`,
         csrf: csrfToken,
-        host: fileUploadHost,
         signal: controller.signal,
         progress: (loaded) => {
           updatePercentage((loaded / file.size) * 100);
@@ -321,7 +320,7 @@ export async function uploadFile(file: File) {
       } else {
         const [prefix, ...key] = fields.key.split("/");
         showCode(
-          `https://files.interclip.app/${prefix}/${encodeURIComponent(key.join("/"))}`,
+          `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
         );
       }
     };
