@@ -51,7 +51,7 @@
         }
       }
 
-      if (is_array($user) && ($_ENV['AUTH_TYPE'] ?? 'account') === 'account') {
+      if (is_array($user) && !$isStaff && ($_ENV['AUTH_TYPE'] ?? 'account') === 'account') {
         echo '<li><button type="submit" form="logout-form" class="no-styles">Log out</button></li>';
       }
 
