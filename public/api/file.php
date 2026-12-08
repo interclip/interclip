@@ -50,7 +50,7 @@ try {
     if (!validUploadMetadata($name, $type)) {
         uploadApiResponse(400, ['status' => 'error', 'result' => 'invalid file metadata']);
     }
-    // Large account uploads use the multipart flow, never a single S3 POST.
+    // Files larger than 1 GiB use multipart uploads.
     if (!validUploadSize($body['size'] ?? null, false)) {
         uploadApiResponse(413, ['status' => 'error', 'result' => 'file size is outside the allowed range']);
     }
