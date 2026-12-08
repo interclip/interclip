@@ -35,10 +35,6 @@
                         <option value="iclip" selected>Interclip Storage Server</option>
                     </select>
                 </div>
-                <?php if ($user === false) : ?>
-                    <p class="note"><a href="<?php echo ROOT ?>/login">Sign in</a> to upload files up to 100 GB.</p>
-                <?php endif; ?>
-
                 <div class="container--tabs">
                     <section class="row">
                         <ul class="nav nav-tabs">
