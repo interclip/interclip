@@ -142,40 +142,14 @@ CREATE EVENT `clean_expired` ON SCHEDULE EVERY 1 HOUR STARTS '2021-02-01 13:39:1
 CREATE EVENT `clean_hits` ON SCHEDULE EVERY 1 DAY STARTS '2014-01-18 00:00:00' ON COMPLETION NOT PRESERVE ENABLE DO DELETE FROM `hits` where `date` < (CURRENT_TIMESTAMP - 18000);
 ```
 
-### Large account uploads
+### File uploads
 
-Signed-in accounts may upload up to 100 GiB (shown as 100 GB, consistent with the
-existing binary-based file-size labels); anonymous uploads remain capped at 1 GiB.
-No staff/admin role is required. PHP checks the server-validated identity before
-creating a multipart upload. The browser receives a random session-bound grant,
-not storage credentials or an editable allowance. Object keys, upload IDs, total
-sizes and expiry are kept in the server session. Storage-reported part sizes are
-checked before completion, and part URLs sign the exact Content-Length. Small uploads use S3 POST policies pinned to the exact
-object key, content type and size. Signed storage URLs expire after 15 minutes.
+Set `FILES_UPLOAD_HOST`, `FILES_REGION`, `FILES_BUCKET`,
+`FILES_ACCESS_KEY_ID` and `FILES_SECRET_ACCESS_KEY`, then enable
+`FILE_UPLOAD_ENABLED`. `FILES_UPLOAD_HOST` is the regional S3 endpoint,
+such as `s3.eu-central-1.wasabisys.com`.
 
-Set `FILES_UPLOAD_HOST`, `FILES_REGION`, `FILES_BUCKET`, `FILES_ACCESS_KEY_ID` and
-`FILES_SECRET_ACCESS_KEY` on the PHP server, then enable `FILE_UPLOAD_ENABLED`.
-The host is the region's S3 endpoint (for example `s3.eu-central-1.wasabisys.com`);
-path-style addressing keeps all upload requests on that pinned host. Remove the
-obsolete `FILES_API_TOKEN`. No `iclip.vercel.app` deployment or shared token is used.
-Install the updated Composer dependencies when deploying.
-
-Use a dedicated bucket credential restricted to the upload prefix (`fn*/*`) with
-`s3:PutObject`, `s3:AbortMultipartUpload`, and `s3:ListMultipartUploadParts`. It
-needs no bucket-listing or object-deletion privileges. Preserve the existing
-read/CDN configuration for `https://files.interclip.app`. Bucket CORS must allow
-POST and PUT from the Interclip origin. Configure cleanup of incomplete multipart
-uploads as supported by storage; closing a tab cannot guarantee a cleanup call.
-
-Large files transfer in 256 MiB parts, with three attempts per part, refreshed
-signatures on retry and best-effort cleanup on cancellation/error. Grants last up
-to 72 hours in the originating browser session, independent of the short OIDC
-login lifetime. A heartbeat keeps that session active during slow parts. Logout
-clears the session and prevents further grants/signatures; already-issued URLs
-remain usable until expiry. Starting a new upload always requires a current
-login. Reloading the page does not resume a transfer.
-
-Before production, verify with an anonymous 1 GiB boundary request, a signed-in
-non-staff upload over 1 GiB, cancellation during a part, a transient network
-failure and a request exceeding 100 GiB. Use a test bucket; automated tests mock
-storage operations and do not transfer a real 100 GiB object.
+The storage credential needs `s3:PutObject`, `s3:AbortMultipartUpload`
+and `s3:ListMultipartUploadParts` on the upload prefix (`fn*/*`).
+Bucket CORS must allow POST and PUT from the app origin.
+Configure lifecycle cleanup for incomplete multipart uploads.
