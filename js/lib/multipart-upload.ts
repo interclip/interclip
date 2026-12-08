@@ -1,6 +1,5 @@
 export const FILES_BASE_URL = "https://files.interclip.app";
 
-// Large uploads go directly to storage. Only metadata and signed URLs pass through PHP.
 const PART_SIZE = 256 * 1024 ** 2;
 const MAX_SIZE = 100 * 1024 ** 3;
 
