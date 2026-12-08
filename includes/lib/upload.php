@@ -3,6 +3,8 @@
 use Aws\S3\PostObjectV4;
 use Aws\S3\S3Client;
 use Aws\S3\S3ClientInterface;
+use Aws\Credentials\CredentialsInterface;
+use Aws\Signature\SignatureTrait;
 
 const ANONYMOUS_UPLOAD_LIMIT = 1024 ** 3;
 const ACCOUNT_UPLOAD_LIMIT = 100 * ANONYMOUS_UPLOAD_LIMIT;
@@ -83,6 +85,25 @@ final class UploadSignatureV4 extends \Aws\Signature\S3SignatureV4
     }
 }
 
+// Wasabi compares POST condition values without decoding JSON slash/Unicode escapes.
+// Keep the SDK's conditions and credential scope, but sign the interoperable encoding.
+final class StoragePostObjectV4 extends PostObjectV4
+{
+    use SignatureTrait;
+
+    protected function getPolicyAndSignature(CredentialsInterface $credentials, array $policy)
+    {
+        $fields = parent::getPolicyAndSignature($credentials, $policy);
+        $policy = json_decode(base64_decode($fields['Policy']), true, 512, JSON_THROW_ON_ERROR);
+        $fields['Policy'] = base64_encode(json_encode($policy, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $key = $this->getSigningKey(
+            substr($fields['X-Amz-Date'], 0, 8), $this->getClient()->getRegion(), 's3', $credentials->getSecretKey()
+        );
+        $fields['X-Amz-Signature'] = hash_hmac('sha256', $fields['Policy'], $key);
+        return $fields;
+    }
+}
+
 final class UploadStorage
 {
     public function __construct(private S3ClientInterface $s3, private string $bucket)
@@ -96,7 +117,7 @@ final class UploadStorage
         }
         $key = $this->objectKey($name);
         $type = $type === '' ? 'application/octet-stream' : $type;
-        $post = new PostObjectV4($this->s3, $this->bucket, ['key' => $key, 'Content-Type' => $type], [
+        $post = new StoragePostObjectV4($this->s3, $this->bucket, ['key' => $key, 'Content-Type' => $type], [
             ['bucket' => $this->bucket], ['eq', '$key', $key], ['eq', '$Content-Type', $type],
             ['content-length-range', $size, $size],
         ], '+15 minutes');

@@ -76,3 +76,16 @@ it('rejects path-bearing filenames and incomplete storage configuration', functi
     }
     expect(fn () => uploadStorageConfig([]))->toThrow(RuntimeException::class);
 });
+
+it('signs the unescaped POST policy accepted by Wasabi', function () {
+    $post = (new UploadStorage(uploadTestClient(), 'test-bucket'))->presignSmallFile('příloha.txt', 'text/plain', 123);
+    $fields = $post['fields'];
+    $json = base64_decode($fields['Policy']);
+    expect($json)->toContain($fields['key'])->toContain('text/plain')->not->toContain('\\/')->not->toContain('\\u');
+    $scope = explode('/', $fields['X-Amz-Credential']);
+    $key = 'AWS4test-secret';
+    foreach (array_slice($scope, 1) as $part) {
+        $key = hash_hmac('sha256', $part, $key, true);
+    }
+    expect($fields['X-Amz-Signature'])->toBe(hash_hmac('sha256', $fields['Policy'], $key));
+});
