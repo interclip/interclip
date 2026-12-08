@@ -141,3 +141,22 @@ CREATE EVENT `clean_expired` ON SCHEDULE EVERY 1 HOUR STARTS '2021-02-01 13:39:1
 /* Cleans the DB hits table with events older than 5 hours */
 CREATE EVENT `clean_hits` ON SCHEDULE EVERY 1 DAY STARTS '2014-01-18 00:00:00' ON COMPLETION NOT PRESERVE ENABLE DO DELETE FROM `hits` where `date` < (CURRENT_TIMESTAMP - 18000);
 ```
+
+### Direct S3 uploads
+
+PHP generates S3 POST policies directly; the upload limit remains 1 GiB for all
+users. Policies expire after 15 minutes and bind the exact object key, content
+type and declared size. Storage credentials never leave the PHP server.
+
+Set `FILES_UPLOAD_HOST`, `FILES_REGION`, `FILES_BUCKET`, `FILES_ACCESS_KEY_ID` and
+`FILES_SECRET_ACCESS_KEY`, then enable `FILE_UPLOAD_ENABLED`. The host is the
+region's S3 endpoint (for example `s3.eu-central-1.wasabisys.com`). Path-style
+addressing keeps requests on that pinned host. Install the updated Composer
+dependencies and remove the obsolete `FILES_API_TOKEN`; `iclip.vercel.app` is no
+longer used to authorize uploads.
+
+Use a dedicated bucket credential restricted to `s3:PutObject` on the upload
+prefix (`fn*/*`). Allow POST from the Interclip origin in bucket CORS and preserve
+the existing read/CDN configuration for `https://files.interclip.app`. Validate a
+small upload on a test bucket before deploying; tests generate signed policies
+with dummy credentials and do not contact storage.

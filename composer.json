@@ -16,7 +16,8 @@
     "sentry/sdk": "^4.0",
     "tracy/tracy": "^2.10",
     "league/uri": "^7.8",
-    "facile-it/php-openid-client": "^1.0"
+    "facile-it/php-openid-client": "^1.0",
+    "aws/aws-sdk-php": "^3"
   },
   "config": {
     "platform": {

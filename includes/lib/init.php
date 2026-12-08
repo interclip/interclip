@@ -13,7 +13,8 @@ $appEnvironmentKeys = [
     'APP_BRANCH', 'APP_COMMIT', 'APP_RELEASE', 'APP_URL',
     'AUTH_TYPE', 'OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET',
     'CLIP_RATE_LIMIT', 'CLIP_RATE_WINDOW', 'CLIP_READ_RATE_LIMIT', 'CLIP_READ_RATE_WINDOW',
-    'DB_NAME', 'DB_SERVER', 'ENVIRONMENT', 'FILES_API_TOKEN', 'FILES_UPLOAD_HOST',
+    'DB_NAME', 'DB_SERVER', 'ENVIRONMENT', 'FILES_UPLOAD_HOST',
+    'FILES_BUCKET', 'FILES_REGION', 'FILES_ACCESS_KEY_ID', 'FILES_SECRET_ACCESS_KEY',
     'FILE_UPLOAD_ENABLED', 'IP_HASH_KEY', 'PASSWORD', 'PROTOCOL',
     'RATE_LIMIT_FAIL_CLOSED', 'REDIS_HOST', 'REDIS_KEY_PREFIX', 'REDIS_PASSWORD', 'REDIS_PORT',
     'ROOT', 'SENTRY_URL', 'TRACES_SAMPLE_RATE', 'TRUSTED_PROXIES', 'USERNAME',
@@ -147,17 +148,8 @@ if ($environment !== 'development') {
     }
 
     if (filter_var($_ENV['FILE_UPLOAD_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-        $filesApiToken = trim((string) ($_ENV['FILES_API_TOKEN'] ?? ''));
-        $filesUploadHost = strtolower((string) ($_ENV['FILES_UPLOAD_HOST'] ?? ''));
-        if (
-            $filesApiToken !== ''
-            && (strlen($filesApiToken) < 32 || str_starts_with($filesApiToken, 'replace-with-'))
-        ) {
-            throw new RuntimeException('FILES_API_TOKEN must be a strong server-only credential.');
-        }
-        if (filter_var($filesUploadHost, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
-            throw new RuntimeException('FILES_UPLOAD_HOST must pin the expected S3-compatible upload host.');
-        }
+        require_once __DIR__ . '/upload.php';
+        uploadStorageConfig($_ENV);
     }
 }
 
