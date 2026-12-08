@@ -146,7 +146,7 @@ CREATE EVENT `clean_hits` ON SCHEDULE EVERY 1 DAY STARTS '2014-01-18 00:00:00' O
 
 PHP generates S3 POST policies directly; the upload limit remains 1 GiB for all
 users. Policies expire after 15 minutes and bind the exact object key, content
-type and declared size. Storage credentials never leave the PHP server.
+type and declared size.
 
 Set `FILES_UPLOAD_HOST`, `FILES_REGION`, `FILES_BUCKET`, `FILES_ACCESS_KEY_ID` and
 `FILES_SECRET_ACCESS_KEY`, then enable `FILE_UPLOAD_ENABLED`. The host is the
