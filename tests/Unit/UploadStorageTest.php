@@ -58,7 +58,8 @@ it('rejects oversized or missing stored parts instead of trusting browser sizes'
 });
 
 it('completes verified parts and aborts only the granted upload', function () {
-    $parts = [['PartNumber' => 1, 'Size' => UPLOAD_PART_SIZE, 'ETag' => 'one'], ['PartNumber' => 2, 'Size' => 1, 'ETag' => 'two']];
+    // The SDK can represent S3's long-valued Size fields as decimal strings.
+    $parts = [['PartNumber' => 1, 'Size' => (string) UPLOAD_PART_SIZE, 'ETag' => 'one'], ['PartNumber' => 2, 'Size' => '1', 'ETag' => 'two']];
     $handler = new Aws\MockHandler([new Aws\Result(['Parts' => $parts, 'IsTruncated' => false]), new Aws\Result(), new Aws\Result()]);
     $storage = new UploadStorage(uploadTestClient($handler), 'test-bucket');
     $grant = ['key' => 'fnrandom/file.bin', 'uploadId' => 'upload-id', 'size' => UPLOAD_PART_SIZE + 1];

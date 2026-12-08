@@ -168,7 +168,7 @@ final class UploadStorage
         $verified = [];
         foreach ($parts as $index => $part) {
             if (($part['PartNumber'] ?? null) !== $index + 1
-                || ($part['Size'] ?? null) !== $this->partSize($grant['size'], $index + 1)
+                || filter_var($part['Size'] ?? null, FILTER_VALIDATE_INT) !== $this->partSize($grant['size'], $index + 1)
                 || !is_string($part['ETag'] ?? null) || $part['ETag'] === '') {
                 throw new InvalidArgumentException('Upload has an invalid part size.');
             }
