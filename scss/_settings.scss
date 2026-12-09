@@ -24,6 +24,22 @@
   p {
     color: inherit;
   }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &:disabled {
+      opacity: 0.6;
+
+      button,
+      select {
+        cursor: not-allowed;
+      }
+    }
+  }
 }
 
 #triggerModal,

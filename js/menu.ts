@@ -205,6 +205,9 @@ removeBtn.onclick = () => {
   });
 };
 
+(document.getElementById("settingsControls") as HTMLFieldSetElement).disabled =
+  false;
+
 window.addEventListener("load", () => {
   showPaintTimings();
   updateOptions(); // Rerender the option values
