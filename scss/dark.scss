@@ -73,3 +73,14 @@ section aside {
     box-shadow: none;
   }
 }
+
+#settingsModal {
+  border-color: #333;
+  background: #202020;
+
+  > .modal-content,
+  > .modal-content > p {
+    background: #202020 !important;
+    color: $darkText !important;
+  }
+}
