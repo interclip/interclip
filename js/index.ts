@@ -1,6 +1,6 @@
 import "./file";
 import { getRecentlyMadeClipEntries, isClipCode } from "./lib/recentClips";
-import { a11yClick } from "./menu";
+import { a11yClick } from "./ui-helpers";
 
 const historyBtn = document.querySelector(
   "#content > .input-wrapper > svg",

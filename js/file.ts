@@ -1,5 +1,5 @@
 import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
-import { a11yClick, alertUser } from "./menu";
+import { a11yClick, alertUser } from "./ui-helpers";
 import { formatBytes } from "./lib/utils";
 import { initTabs } from "./lib/tabs";
 import {
