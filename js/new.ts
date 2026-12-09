@@ -1,4 +1,4 @@
-import { a11yClick, alertUser } from "./menu";
+import { a11yClick, alertUser } from "./ui-helpers";
 import QRCode from "qrcode";
 import { rememberClip } from "./lib/recentClips";
 
