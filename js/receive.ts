@@ -9,9 +9,16 @@ function changePlaceholder() {
   }
 }
 
-if (!localStorage.getItem("hideHashAnimation")) {
-  setInterval(() => {
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let animationInterval: ReturnType<typeof setInterval> | undefined;
+
+function updateHashAnimation() {
+  clearInterval(animationInterval);
+  if (!reducedMotion.matches) {
     changePlaceholder();
-  }, 500);
-  changePlaceholder();
+    animationInterval = setInterval(changePlaceholder, 500);
+  }
 }
+
+reducedMotion.addEventListener("change", updateHashAnimation);
+updateHashAnimation();

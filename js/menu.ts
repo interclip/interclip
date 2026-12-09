@@ -20,9 +20,6 @@ const closeSettingsModalButton = document.getElementsByClassName(
 const colorSchemePreference = document.getElementById(
   "slct",
 ) as HTMLInputElement;
-const toggle = document.querySelector("#hashanimation") as HTMLInputElement;
-const betaToggle = document.querySelector("#betafeatures") as HTMLInputElement;
-const fileServer = document.getElementById("file-slct") as HTMLSelectElement;
 
 // Get the system value
 const systemOpt = document.getElementById("systemOption") as HTMLInputElement;
@@ -121,29 +118,6 @@ if (colorSchemePreference) {
   });
 }
 
-if (fileServer) {
-  fileServer.addEventListener("change", (e: any) => {
-    localStorage.setItem("fileServer", e.target.value);
-  });
-}
-
-toggle.addEventListener("change", () => {
-  if (toggle.checked) {
-    localStorage.removeItem("hideHashAnimation");
-  } else {
-    localStorage.setItem("hideHashAnimation", "true");
-  }
-});
-
-betaToggle.addEventListener("change", () => {
-  if (betaToggle.checked) {
-    localStorage.removeItem("hideBetaMenu");
-  } else {
-    localStorage.setItem("hideBetaMenu", "true");
-  }
-  updateMenu();
-});
-
 /* Initialization */
 
 systemOpt.innerText = systemOpt.innerText += ` ${
@@ -153,9 +127,6 @@ systemOpt.innerText = systemOpt.innerText += ` ${
 const updateOptions = () => {
   colorSchemePreference.value =
     localStorage.getItem("dark-mode-toggle") || "system";
-  toggle.checked = !localStorage.getItem("hideHashAnimation");
-  fileServer.value = localStorage.getItem("fileServer") || "iclip";
-  betaToggle.checked = !localStorage.getItem("hideBetaMenu");
 };
 
 closeSettingsModalButton.onclick = () => {
@@ -166,18 +137,6 @@ closeSettingsModalButton.onclick = () => {
 document.onclick = (event) => {
   if (event.target === settingsModal) {
     closeSettingsModal();
-  }
-};
-
-const updateMenu = () => {
-  for (const li of document.querySelectorAll("#menu li")) {
-    if (li?.children[0]?.children[0]?.classList.contains("beta")) {
-      (li as HTMLDataListElement).style.display = localStorage.getItem(
-        "hideBetaMenu",
-      )
-        ? "none"
-        : "block";
-    }
   }
 };
 
@@ -260,8 +219,6 @@ removeBtn.onclick = () => {
     timer: 1700,
   });
 };
-
-updateMenu();
 
 window.addEventListener("load", () => {
   showPaintTimings();
