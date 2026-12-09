@@ -1,5 +1,6 @@
 import { alertUser } from "./ui-helpers";
-import * as DarkModeToggle from "dark-mode-toggle";
+import "dark-mode-toggle";
+import type { ColorScheme } from "dark-mode-toggle";
 
 // Get the modal
 const settingsModal = document.getElementById(
@@ -105,8 +106,7 @@ if (colorSchemePreference) {
       darkModeToggle.mode = isDark ? "dark" : "light";
       localStorage.removeItem("dark-mode-toggle");
     } else {
-      darkModeToggle.mode =
-        colorSchemePreference.value as DarkModeToggle.ColorScheme;
+      darkModeToggle.mode = colorSchemePreference.value as ColorScheme;
       localStorage.setItem("dark-mode-toggle", colorSchemePreference.value);
     }
   });
