@@ -16,31 +16,6 @@
         <option id="systemOption" value="system">System</option>
       </select>
     </div>
-    <h3>Default file server</h3>
-    <div class="select">
-      <select name="slct" id="file-slct" class="slct">
-        <option value="ipfs" disabled>IPFS 🌍</option>
-        <option value="iclip">Interclip 💾</option>
-      </select>
-    </div>
-    <h3>Hash animations</h3>
-    <p>Toggle the animation of the random hash on the receive page.</p>
-    <div class="flex">
-      <label for="hashanimation" class="gui-switch">
-        Off
-        <input type="checkbox" role="switch" id="hashanimation">
-        On
-      </label>
-    </div>
-    <h3>Beta menu</h3>
-    <p>Hide or show Interclip's beta features in the menu.</p>
-    <div class="flex">
-      <label for="betafeatures" class="gui-switch">
-        Hide
-        <input type="checkbox" role="switch" id="betafeatures">
-        Show
-      </label>
-    </div>
     <h3>Danger zone</h3>
     <p>Clear all local data, including settings and recently made clips. Note that this does not delete any actual clips on the server, just their local cache.</p>
     <button class="btn-remove" id="removeData">

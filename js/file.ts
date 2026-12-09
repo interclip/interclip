@@ -189,11 +189,7 @@ export async function uploadFile(file: File) {
 
   modal.showModal();
 
-  if (
-    storageProvider &&
-    storageProvider.value === "ipfs"
-    // todo(ft): uncomment when IPFS works again || localStorage.getItem("fileServer") === "ipfs"
-  ) {
+  if (storageProvider && storageProvider.value === "ipfs") {
     // The progress bar is not available for the fetch request, so hide the progress bar
     setProgressElementsVisibility("hidden");
     //percentage.innerText = "Uploading to IPFS....";
@@ -482,25 +478,6 @@ document.onpaste = (event) => {
     }
   }
 };
-
-(() => {
-  if (storageProvider) {
-    const preferredDestination = localStorage.getItem("fileServer") || "iclip";
-    const selectedOption = [...storageProvider.options].find(
-      (e) => e.value === preferredDestination,
-    );
-
-    if (!selectedOption) {
-      return;
-    }
-
-    const optionAllowed = selectedOption.getAttribute("disabled") === null;
-
-    if (optionAllowed) {
-      storageProvider.value = preferredDestination;
-    }
-  }
-})();
 
 updatePercentage();
 
