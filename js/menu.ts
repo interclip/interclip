@@ -195,13 +195,12 @@ removeBtn.onclick = () => {
   updateOptions();
   darkModeToggle.mode = isDark ? "dark" : "light";
 
-  // SweetAlert is outside the browser top layer; close settings first.
+  // Return focus to the cog and show feedback outside the modal.
   settingsModal.close();
   alertUser({
     icon: "success",
     title: "All local data has been deleted",
-    showConfirmButton: false,
-    timer: 1700,
+    toast: true,
   });
 };
 

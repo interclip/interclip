@@ -8,12 +8,8 @@ const copyCode = async () => {
   await navigator.clipboard.writeText(code);
   await alertUser({
     toast: true,
-    position: "top-end",
     icon: "success",
-    timer: 1000,
-    timerProgressBar: true,
-    title: "Yay!",
-    text: "Copied to clipboard",
+    title: "Copied to clipboard",
   });
 };
 

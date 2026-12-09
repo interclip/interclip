@@ -61,6 +61,8 @@
 
 </header>
 
+<div id="interclip-status" class="interclip-status" role="status" aria-atomic="true"></div>
+
 <script data-cfasync="false" nonce="<?php echo htmlspecialchars(cspNonce(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
   const fileUploadLimit = <?php echo json_encode(uploadSizeLimit($user !== false)) ?>;
   const loggedIn = <?php echo json_encode($user !== false) ?>;
