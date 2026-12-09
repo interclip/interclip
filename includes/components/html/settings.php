@@ -1,12 +1,13 @@
 <dark-mode-toggle id="dark-mode-toggle-1"></dark-mode-toggle>
 
-<!-- The Modal -->
-<div id="settingsModal" class="modal">
+<dialog id="settingsModal" aria-labelledby="settingsTitle" closedby="any">
 
   <!-- Modal content -->
   <div class="modal-content">
-    <button class="closeBtn no-styles">&times;</button>
-    <h2>Settings</h2>
+    <form method="dialog">
+      <button type="submit" class="closeBtn no-styles" aria-label="Close settings">&times;</button>
+    </form>
+    <h2 id="settingsTitle">Settings</h2>
     <p>Here you can change some of Interclip's settings.</p>
     <h3>Color scheme</h3>
     <div class="select">
@@ -28,4 +29,4 @@
     </button>
   </div>
 
-</div>
+</dialog>

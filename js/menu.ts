@@ -1,8 +1,10 @@
-import { a11yClick, alertUser } from "./ui-helpers";
+import { alertUser } from "./ui-helpers";
 import * as DarkModeToggle from "dark-mode-toggle";
 
 // Get the modal
-const settingsModal = document.getElementById("settingsModal")!;
+const settingsModal = document.getElementById(
+  "settingsModal",
+) as HTMLDialogElement;
 const darkModeToggle = document.querySelector("dark-mode-toggle")!;
 
 // Get the button that opens the modal
@@ -10,11 +12,6 @@ const btn = document.getElementById("triggerModal")!;
 
 // The delete data button
 const removeBtn = document.getElementById("removeData")!;
-
-// Get the <span> element that closes the modal
-const closeSettingsModalButton = document.getElementsByClassName(
-  "closeBtn",
-)[0] as HTMLSpanElement;
 
 // Get the toggle checkbox
 const colorSchemePreference = document.getElementById(
@@ -77,28 +74,25 @@ function showPaintTimings() {
   }
 }
 
-const closeSettingsModal = () => {
-  settingsModal.classList.remove("settings-shown");
-};
+// Native invoker commands also work without JavaScript in supporting browsers.
+if (!("commandForElement" in HTMLButtonElement.prototype)) {
+  btn.addEventListener("click", () => settingsModal.showModal());
+}
 
-const showSettingsModal = () => {
-  settingsModal.classList.add("settings-shown");
-};
-
-btn.onclick = () => {
-  showSettingsModal();
-  document.onkeydown = (e) => {
-    if (e.code === "Escape") {
-      closeSettingsModal();
-    }
-  };
-};
-
-btn.onkeydown = (evt) => {
-  if (a11yClick(evt)) {
-    showSettingsModal();
-  }
-};
+// Preserve backdrop dismissal in browsers without closedby="any" support.
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  settingsModal.addEventListener("click", (event) => {
+    if (event.target !== settingsModal) return;
+    const bounds = settingsModal.getBoundingClientRect();
+    if (
+      event.clientX < bounds.left ||
+      event.clientX > bounds.right ||
+      event.clientY < bounds.top ||
+      event.clientY > bounds.bottom
+    )
+      settingsModal.close();
+  });
+}
 
 if (colorSchemePreference) {
   colorSchemePreference.addEventListener("change", () => {
@@ -127,17 +121,6 @@ systemOpt.innerText = systemOpt.innerText += ` ${
 const updateOptions = () => {
   colorSchemePreference.value =
     localStorage.getItem("dark-mode-toggle") || "system";
-};
-
-closeSettingsModalButton.onclick = () => {
-  closeSettingsModal();
-};
-
-// When the user clicks anywhere outside of the modal, close it
-document.onclick = (event) => {
-  if (event.target === settingsModal) {
-    closeSettingsModal();
-  }
 };
 
 if (!window["shownConsoleNotice"]) {
@@ -212,6 +195,8 @@ removeBtn.onclick = () => {
   updateOptions();
   darkModeToggle.mode = isDark ? "dark" : "light";
 
+  // SweetAlert is outside the browser top layer; close settings first.
+  settingsModal.close();
   alertUser({
     icon: "success",
     title: "All local data has been deleted",
