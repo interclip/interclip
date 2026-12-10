@@ -65,16 +65,13 @@ if (is_string($cachedContributors)) {
                 What is Interclip?
             </h2>
             <p>
-                Interclip is a handy-dandy clipboard sharing tool to share URLs between devices and users.
-                You can read on in my article
-                <a href="https://docs.interclip.app/#what-is-interclip" target="_blank" rel="noopener noreferrer">
-                    What even is Interclip
-                </a>
-                or visit
-                <a href="https://docs.interclip.app/" target="_blank" rel="noopener noreferrer">
-                    Interclip's docs
-                </a>
-                for usage guides and many other docs.
+                Interclip is a handy-dandy clipboard sharing tool to share URLs between devices and users. Think of it like a URL shortener, but temporary (and personal, if you want it to be).
+            </p>
+            <p>
+                It's free, open-source and has been running mostly bug-free since 2019™.
+            </p>
+            <p>
+                We collect no personal data, but do store the URLs and files you share for a limited time: clip codes expire after 48 hours, and file uploads get deleted after 5 days. If you like legalese, you can read our <a href="<?php echo ROOT ?>/privacy/">privacy policy</a>.
             </p>
         </section>
         <section id="libs">
@@ -82,7 +79,7 @@ if (is_string($cachedContributors)) {
                 Interclip's code
             </h2>
             <p>
-                Interclip's code is in its entirety published on
+                Interclip's code is published on
                 <a href="https://github.com/interclip/interclip" target="_blank" rel="noopener noreferrer">GitHub</a>.
                 The project is mostly written in PHP and Typescript with a MySQL Database powering it all.
             </p>

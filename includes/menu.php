@@ -11,10 +11,10 @@
   $index = 0;
 
   $pages = array(
+      // page => [url, title, short title]
     'clip' => ['', 'Clip a link'],
     'file' => ['file', 'Upload a file'],
     'receive' => ['receive', 'Receive a clip'],
-    'privacy' => ['privacy', 'Privacy policy'],
   );
 
   if ($isStaff && $_ENV['ENVIRONMENT'] !== 'staging') {
@@ -33,7 +33,6 @@
       <?php
 
       foreach ($pages as $page) {
-
         $index++;
 
         if ($page[0] !== "") {
