@@ -15,6 +15,10 @@
   max-width: 100vw;
 }
 
+a#urlLink:hover {
+  text-decoration: underline;
+}
+
 #fullscreen .fullscreen-content .title {
   display: block;
   width: 55%;
