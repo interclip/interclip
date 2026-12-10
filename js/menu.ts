@@ -1,12 +1,10 @@
 import { alertUser } from "./ui-helpers";
-import "dark-mode-toggle";
-import type { ColorScheme } from "dark-mode-toggle";
+import { createThemeController } from "./lib/theme";
 
 // Get the modal
 const settingsModal = document.getElementById(
   "settingsModal",
 ) as HTMLDialogElement;
-const darkModeToggle = document.querySelector("dark-mode-toggle")!;
 
 // Get the button that opens the modal
 const btn = document.getElementById("triggerModal")!;
@@ -17,7 +15,12 @@ const removeBtn = document.getElementById("removeData")!;
 // Get the toggle checkbox
 const colorSchemePreference = document.getElementById(
   "slct",
-) as HTMLInputElement;
+) as HTMLSelectElement;
+
+const theme = createThemeController(
+  colorSchemePreference,
+  document.getElementById("darkTheme") as HTMLLinkElement,
+);
 
 // Get the system value
 const systemOpt = document.getElementById("systemOption") as HTMLInputElement;
@@ -95,33 +98,11 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
   });
 }
 
-if (colorSchemePreference) {
-  colorSchemePreference.addEventListener("change", () => {
-    if (!darkModeToggle) {
-      throw new DOMException("Dark mode toggle does not exist");
-    }
-
-    if (colorSchemePreference.value === "system") {
-      const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      darkModeToggle.mode = isDark ? "dark" : "light";
-      localStorage.removeItem("dark-mode-toggle");
-    } else {
-      darkModeToggle.mode = colorSchemePreference.value as ColorScheme;
-      localStorage.setItem("dark-mode-toggle", colorSchemePreference.value);
-    }
-  });
-}
-
 /* Initialization */
 
 systemOpt.innerText = systemOpt.innerText += ` ${
   isTablet ? "📱" : isPhone ? "📱" : "💻"
 }`;
-
-const updateOptions = () => {
-  colorSchemePreference.value =
-    localStorage.getItem("dark-mode-toggle") || "system";
-};
 
 if (!window["shownConsoleNotice"]) {
   console.log(
@@ -189,11 +170,9 @@ if (loggedIn && isAdmin) {
 }
 
 removeBtn.onclick = () => {
-  const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   localStorage.clear();
   sessionStorage.clear();
-  updateOptions();
-  darkModeToggle.mode = isDark ? "dark" : "light";
+  theme.reset();
 
   // Return focus to the cog and show feedback outside the modal.
   settingsModal.close();
@@ -209,5 +188,4 @@ removeBtn.onclick = () => {
 
 window.addEventListener("load", () => {
   showPaintTimings();
-  updateOptions(); // Rerender the option values
 });
