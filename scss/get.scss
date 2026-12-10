@@ -40,6 +40,15 @@ a#urlLink:hover {
   font-size: 2em;
 }
 
+#resultSec code {
+  padding: 0.1em 0.3em;
+  border-radius: 0.25em;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
 h1 a {
   text-decoration: none;
   color: white;
