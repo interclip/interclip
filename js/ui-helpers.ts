@@ -91,7 +91,7 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
     if (opts.toast) {
       const dismiss = document.createElement("button");
       dismiss.type = "button";
-      dismiss.className = "interclip-alert__dismiss";
+      dismiss.className = "alert-dismiss";
       dismiss.setAttribute("aria-label", "Dismiss notification");
       dismiss.textContent = "×";
       dismiss.addEventListener("click", finish);
@@ -141,7 +141,7 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
       });
       const confirm = document.createElement("button");
       confirm.type = "button";
-      confirm.className = "interclip-alert__confirm";
+      confirm.className = "alert-confirm";
       confirm.textContent = "OK";
       confirm.autofocus = true;
       confirm.addEventListener("click", finish);
