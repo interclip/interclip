@@ -74,4 +74,4 @@
   const csrfToken = <?php echo json_encode($menuCsrfToken) ?>;
 </script>
 
-<script data-cfasync="false" src="<?php echo ROOT ?>/out/menu.js"></script>
+<script data-cfasync="false" src="<?php echo ROOT ?>/out/menu.js?v=<?php echo filemtime(ROOT_DIR . '/out/menu.js'); ?>"></script>

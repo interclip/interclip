@@ -10,11 +10,9 @@
     "test:uploads": "vitest run tests/Frontend"
   },
   "devDependencies": {
-    "@types/qrcode": "^1.5.6",
     "dark-mode-toggle": "^0.18.0",
     "esbuild": "^0.28.1",
     "prettier": "^3.9.5",
-    "qrcode": "^1.5.4",
     "sass": "^1.101.0",
     "vite": "^8.4.2",
     "vitest": "^4"

@@ -1,5 +1,10 @@
 @import "colors";
 
+#qrcode {
+  --qr-foreground: #{$darkBG};
+  --qr-background: #{$darkText};
+}
+
 body,
 html,
 .select,

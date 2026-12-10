@@ -47,10 +47,17 @@ h1 a {
 
 #qrcode {
   margin-top: 35px;
+  width: 15rem;
+  max-width: 100%;
+  height: auto;
 
-  max-width: 50vw;
-  width: 15rem !important;
-  height: 15rem !important;
+  .qr-background {
+    fill: var(--qr-background, #fff);
+  }
+
+  .qr-modules {
+    fill: var(--qr-foreground, #1169d0);
+  }
 }
 
 #codeSection {
@@ -103,20 +110,4 @@ span.url {
   display: block;
   text-overflow: ellipsis !important;
   overflow: hidden !important;
-}
-
-html {
-  content: "";
-}
-
-@media (prefers-color-scheme: light) {
-  html {
-    content: "light";
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    content: "dark";
-  }
 }

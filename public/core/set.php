@@ -2,6 +2,7 @@
 include_once 'includes/lib/init.php';
 include_once 'includes/lib/headers.php';
 include_once 'includes/anti-csrf.php';
+include_once 'includes/lib/qrcode.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 validate();
@@ -28,7 +29,7 @@ if ($url === null) {
   ?>
   <title>New clip | Interclip</title>
 
-  <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/new.css">
+  <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/new.css?v=<?php echo filemtime(ROOT_DIR . '/css/new.css'); ?>">
 </head>
 
 <body>
@@ -61,11 +62,11 @@ if ($url === null) {
                 </svg>
               </span>
             </div>
-            <canvas id="qrcode"></canvas>
+            <?php echo renderClipQrCode(rtrim((string) $_ENV['APP_URL'], '/') . ROOT . '/' . $usr); ?>
             <script data-cfasync="false" nonce="<?php echo escapeHtml(cspNonce()) ?>">
               const code = <?php echo json_encode($usr, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
             </script>
-            <script data-cfasync="false" src="<?php echo ROOT ?>/out/new.js"></script>
+            <script data-cfasync="false" src="<?php echo ROOT ?>/out/new.js?v=<?php echo filemtime(ROOT_DIR . '/out/new.js'); ?>"></script>
           <?php else : ?>
             <p><span id="url" class="url"><?php echo escapeHtml($url) ?></span><br></p>
             <h1 class="mono"><?php echo escapeHtml($err) ?></h1>
