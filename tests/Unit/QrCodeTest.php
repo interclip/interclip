@@ -11,6 +11,9 @@ it('renders a standalone accessible SVG with a four-module quiet zone', function
         ->and($svg->getAttribute('aria-labelledby'))->toBe('qrcode-title')
         ->and($document->getElementsByTagName('title')->item(0)->textContent)->toBe('Scan to open this clip');
 
+    expect($document->getElementsByTagName('rect')->length)->toBe(0)
+        ->and($document->getElementsByTagName('path')->item(0)->getAttribute('fill'))->toBe('currentColor');
+
     $viewBox = array_map('intval', explode(' ', $svg->getAttribute('viewBox')));
     expect($viewBox[2])->toBe($viewBox[3])->toBeGreaterThan(8);
     $path = $document->getElementsByTagName('path')->item(0)->getAttribute('d');

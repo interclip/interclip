@@ -26,7 +26,6 @@ function renderClipQrCode(string $clipUrl): string
         . ' viewBox="0 0 ' . $size . ' ' . $size . '" width="240" height="240"'
         . ' role="img" aria-labelledby="qrcode-title" shape-rendering="crispEdges">'
         . '<title id="qrcode-title">Scan to open this clip</title>'
-        . '<rect class="qr-background" width="100%" height="100%" fill="#fff"/>'
-        . '<path class="qr-modules" fill="#1169d0" d="' . $path . '"/>'
+        . '<path class="qr-modules" fill="currentColor" d="' . $path . '"/>'
         . '</svg>';
 }
