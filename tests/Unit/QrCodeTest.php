@@ -16,6 +16,8 @@ it('renders a standalone accessible SVG with a four-module quiet zone', function
 
     $viewBox = array_map('intval', explode(' ', $svg->getAttribute('viewBox')));
     expect($viewBox[2])->toBe($viewBox[3])->toBeGreaterThan(8);
+    $patternWidth = (int) $svg->getAttribute('width') * ($viewBox[2] - 8) / $viewBox[2];
+    expect(abs($patternWidth - 240))->toBeLessThan(1);
     $path = $document->getElementsByTagName('path')->item(0)->getAttribute('d');
     preg_match_all('/M(\d+) (\d+)h1v1h-1z/', $path, $modules, PREG_SET_ORDER);
     expect($modules)->not->toBeEmpty();

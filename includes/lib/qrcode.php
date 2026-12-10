@@ -9,6 +9,7 @@ function renderClipQrCode(string $clipUrl): string
     // Keep four clear modules around the code so scanners can locate its edges.
     $margin = 4;
     $size = $matrix->getWidth() + 2 * $margin;
+    $displaySize = (int) round(240 * $size / $matrix->getWidth());
     $path = '';
 
     for ($y = 0; $y < $matrix->getHeight(); $y++) {
@@ -23,7 +24,7 @@ function renderClipQrCode(string $clipUrl): string
 
     // Only numeric matrix coordinates enter the markup; the URL isn't interpolated.
     return '<svg id="qrcode" xmlns="http://www.w3.org/2000/svg"'
-        . ' viewBox="0 0 ' . $size . ' ' . $size . '" width="240" height="240"'
+        . ' viewBox="0 0 ' . $size . ' ' . $size . '" width="' . $displaySize . '" height="' . $displaySize . '"'
         . ' role="img" aria-labelledby="qrcode-title" shape-rendering="crispEdges">'
         . '<title id="qrcode-title">Scan to open this clip</title>'
         . '<path class="qr-modules" fill="currentColor" d="' . $path . '"/>'
