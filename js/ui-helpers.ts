@@ -29,7 +29,7 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
 
     if (opts.icon) {
       const icon = document.createElement("span");
-      icon.className = `interclip-alert__icon interclip-alert__icon--${opts.icon}`;
+      icon.className = `alert-icon alert-icon--${opts.icon}`;
       icon.setAttribute("aria-hidden", "true");
       icon.textContent = opts.icon === "success" ? "✓" : "!";
       surface.append(icon);

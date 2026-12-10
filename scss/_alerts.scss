@@ -35,7 +35,7 @@
     white-space: pre-line;
   }
 
-  .interclip-alert__icon {
+  .alert-icon {
     display: inline-grid;
     place-items: center;
     width: 3rem;
@@ -48,7 +48,7 @@
     font-weight: 600;
   }
 
-  .interclip-alert__icon--error {
+  .alert-icon--error {
     color: var(--alert-error);
   }
 
@@ -104,7 +104,7 @@
     transition: none;
   }
 
-  .interclip-alert__icon {
+  .alert-icon {
     grid-column: 1;
     grid-row: 1 / span 2;
     width: 2rem;
