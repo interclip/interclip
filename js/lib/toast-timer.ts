@@ -1,6 +1,6 @@
-type ToastPauseReason = "hover" | "focus" | "hidden";
+type ToastPauseReason = "hover" | "focus";
 
-// Give readers a full interval after hover/focus or returning to the tab.
+// Give readers a full interval after hover/focus.
 export function createToastTimer(dismiss: () => void, duration = 3000) {
   const paused = new Set<ToastPauseReason>();
   let disposed = false;

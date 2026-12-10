@@ -31,19 +31,13 @@ test("hover and focus independently pause dismissal and reset reading time", () 
   expect(dismiss).toHaveBeenCalledOnce();
 });
 
-test("hiding the tab pauses dismissal; disposed timers cannot restart", () => {
+test("disposed timers cannot restart", () => {
   vi.useFakeTimers();
   const dismiss = vi.fn();
   const timer = createToastTimer(dismiss);
-  timer.pause("hidden");
-  vi.advanceTimersByTime(10000);
-  expect(dismiss).not.toHaveBeenCalled();
-  timer.resume("hidden");
-  vi.advanceTimersByTime(3000);
-  expect(dismiss).toHaveBeenCalledOnce();
   timer.pause("focus");
   timer.dispose();
   timer.resume("focus");
   vi.advanceTimersByTime(10000);
-  expect(dismiss).toHaveBeenCalledOnce();
+  expect(dismiss).not.toHaveBeenCalled();
 });

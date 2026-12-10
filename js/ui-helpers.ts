@@ -46,10 +46,6 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
     const previousFocus = document.activeElement as HTMLElement | null;
     let toastTimer: ReturnType<typeof createToastTimer> | undefined;
     let announcementTimer: ReturnType<typeof setTimeout> | undefined;
-    const onVisibilityChange = () => {
-      if (document.hidden) toastTimer?.pause("hidden");
-      else toastTimer?.resume("hidden");
-    };
     let settled = false;
     let replaced = false;
     const finish = () => {
@@ -57,7 +53,6 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
       settled = true;
       toastTimer?.dispose();
       clearTimeout(announcementTimer);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
       const remove = () => {
         const restoreFocus =
           opts.toast && surface.contains(document.activeElement);
@@ -113,8 +108,6 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
         if (!surface.contains(event.relatedTarget as Node | null))
           toastTimer?.resume("focus");
       });
-      document.addEventListener("visibilitychange", onVisibilityChange);
-      onVisibilityChange();
 
       // The empty live region exists before its text changes, including on
       // repeat copies. Keep its last status available after the visual toast fades.
