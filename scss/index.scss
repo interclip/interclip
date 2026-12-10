@@ -10,6 +10,7 @@ input::placeholder {
 }
 
 span.input-wrapper {
+  display: inline-block;
   position: relative;
   color: $lighterBlue;
   transition: color 200ms;
@@ -19,15 +20,23 @@ span.input-wrapper {
   }
 
   select {
-    max-width: 8em;
+    min-width: 10em;
+    max-width: 100%;
+    padding: 0.4em 0.5em;
+    font: inherit;
+    border: 1px solid #888;
+    border-radius: 0.4em;
+    background: var(--history-background, #fff);
+    color: var(--history-text, #222);
+    z-index: 1;
     position: absolute;
-    top: 2.5rem;
+    top: calc(100% + 0.5rem);
     right: 3%;
   }
 
   .square {
     box-sizing: border-box;
-    padding: 0 10px;
+    padding: 0 3.5rem 0 10px;
     width: 45rem;
     max-width: 90vw;
     height: 3.2rem;
@@ -41,11 +50,25 @@ span.input-wrapper {
     background: white;
   }
 
-  svg {
+  .history-button {
     cursor: pointer;
     position: absolute;
-    top: -10%;
-    right: 3%;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+
+    &:focus-visible {
+      outline: 2px solid $primaryBlue;
+    }
   }
 }
 
@@ -95,4 +118,3 @@ main h2 {
 .copy {
   display: none;
 }
-
