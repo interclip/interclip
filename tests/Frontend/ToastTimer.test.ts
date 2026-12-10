@@ -3,11 +3,11 @@ import { createToastTimer } from "../../js/lib/toast-timer";
 
 afterEach(() => vi.useRealTimers());
 
-test("dismisses after six seconds", () => {
+test("dismisses after three seconds", () => {
   vi.useFakeTimers();
   const dismiss = vi.fn();
   createToastTimer(dismiss);
-  vi.advanceTimersByTime(5999);
+  vi.advanceTimersByTime(2999);
   expect(dismiss).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   expect(dismiss).toHaveBeenCalledOnce();
@@ -17,7 +17,7 @@ test("hover and focus independently pause dismissal and reset reading time", () 
   vi.useFakeTimers();
   const dismiss = vi.fn();
   const timer = createToastTimer(dismiss);
-  vi.advanceTimersByTime(5000);
+  vi.advanceTimersByTime(2000);
   timer.pause("hover");
   timer.pause("focus");
   vi.advanceTimersByTime(10000);
@@ -25,7 +25,7 @@ test("hover and focus independently pause dismissal and reset reading time", () 
   vi.advanceTimersByTime(10000);
   expect(dismiss).not.toHaveBeenCalled();
   timer.resume("focus");
-  vi.advanceTimersByTime(5999);
+  vi.advanceTimersByTime(2999);
   expect(dismiss).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   expect(dismiss).toHaveBeenCalledOnce();
@@ -39,7 +39,7 @@ test("hiding the tab pauses dismissal; disposed timers cannot restart", () => {
   vi.advanceTimersByTime(10000);
   expect(dismiss).not.toHaveBeenCalled();
   timer.resume("hidden");
-  vi.advanceTimersByTime(6000);
+  vi.advanceTimersByTime(3000);
   expect(dismiss).toHaveBeenCalledOnce();
   timer.pause("focus");
   timer.dispose();
