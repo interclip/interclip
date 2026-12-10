@@ -1,9 +1,14 @@
+import { enum as zodEnum } from "zod/mini";
+import type { infer as Infer } from "zod/mini";
+
 // Keep the existing key so saved preferences survive the replacement.
 const storageKey = "dark-mode-toggle";
-type Theme = "light" | "dark" | "system";
+const themeSchema = zodEnum(["light", "dark", "system"]);
+type Theme = Infer<typeof themeSchema>;
 
 function parseTheme(value: string | null): Theme {
-  return value === "light" || value === "dark" ? value : "system";
+  const result = themeSchema.safeParse(value);
+  return result.success ? result.data : "system";
 }
 
 export function createThemeController(
