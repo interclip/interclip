@@ -33,7 +33,7 @@ if ($user_code === '') {
   ?>
   <title>Get your link | Interclip</title>
 
-  <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/get.css">
+  <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/get.css?v=<?php echo filemtime(ROOT_DIR . '/css/get.css'); ?>">
 </head>
 
 <body>
@@ -55,7 +55,7 @@ if ($user_code === '') {
             <?php endif; ?>
           </h1>
           <?php
-          echo "<p>... is the <span id='clipType'>URL</span> of the code " . escapeHtml($user_code) . "</p>";
+          echo "<p>is the <span id='clipType'>URL</span> behind <code>" . escapeHtml($user_code) . "</code></p>";
           ?>
           <img id="imgShow">
           <div id="output"> </div>
