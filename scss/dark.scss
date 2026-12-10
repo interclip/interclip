@@ -51,6 +51,8 @@ body.dragover {
 }
 
 span.input-wrapper {
+  --history-background: #202020;
+  --history-text: #e4e4e4;
   color: #353535 !important;
 
   &:focus-within {

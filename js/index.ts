@@ -1,38 +1,40 @@
 import "./file";
 import { getRecentlyMadeClipEntries, isClipCode } from "./lib/recentClips";
-import { a11yClick } from "./ui-helpers";
-
-const historyBtn = document.querySelector(
-  "#content > .input-wrapper > svg",
-) as HTMLOrSVGImageElement;
-const selectDropdown = document.querySelector(
-  ".history-select",
+const historyBtn = document.getElementById(
+  "recentClipsButton",
+) as HTMLButtonElement;
+const selectDropdown = document.getElementById(
+  "recentClips",
 ) as HTMLSelectElement;
 
-window.addEventListener("click", (e) => {
-  if (!selectDropdown.classList.contains("hidden")) {
-    if (e.target !== selectDropdown && e.target !== historyBtn) {
-      selectDropdown.classList.add("hidden");
-      selectDropdown.blur();
-    }
+function setHistoryOpen(open: boolean) {
+  selectDropdown.classList.toggle("hidden", !open);
+  historyBtn.setAttribute("aria-expanded", String(open));
+}
+
+window.addEventListener("click", (event) => {
+  const target = event.target as Node;
+  if (!selectDropdown.contains(target) && !historyBtn.contains(target)) {
+    setHistoryOpen(false);
   }
 });
 
-const historyBtnAction = (e: Event) => {
-  e.preventDefault();
-  selectDropdown.classList.toggle("hidden");
-  selectDropdown.focus();
-};
+historyBtn.addEventListener("click", () => {
+  const open = selectDropdown.classList.contains("hidden");
+  setHistoryOpen(open);
+  if (open) selectDropdown.focus();
+});
 
-historyBtn.onclick = (e) => {
-  historyBtnAction(e);
-};
-
-historyBtn.onkeydown = (e) => {
-  if (a11yClick(e)) {
-    historyBtnAction(e);
+selectDropdown.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    setHistoryOpen(false);
+    historyBtn.focus();
   }
-};
+});
+
+selectDropdown.addEventListener("blur", (event) => {
+  if (event.relatedTarget !== historyBtn) setHistoryOpen(false);
+});
 
 selectDropdown.onchange = () => {
   const selectedCode = selectDropdown.value;
