@@ -89,6 +89,20 @@
   gap: 0.25rem 0.75rem;
   border-radius: 1rem;
   text-align: left;
+  transition: opacity 150ms ease-out;
+
+  &[data-dismissing] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &--title-only h2 {
+    grid-row: 1 / span 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   .interclip-alert__icon {
     grid-column: 1;

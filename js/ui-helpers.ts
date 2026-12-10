@@ -14,11 +14,13 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
   await new Promise<void>((resolve) => {
     const className = opts.toast ? "interclip-toast" : "interclip-dialog";
     document
-      .querySelector(`.${className}`)
+      .querySelector(`.${className}:not([data-dismissing])`)
       ?.dispatchEvent(new Event(dismissEvent));
 
     const surface = document.createElement(opts.toast ? "div" : "dialog");
     surface.className = `interclip-alert ${className}`;
+    if (opts.toast && !opts.text)
+      surface.classList.add("interclip-toast--title-only");
     const id = `interclip-alert-${crypto.randomUUID()}`;
     const title = document.createElement("h2");
     title.id = `${id}-title`;
@@ -50,20 +52,41 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
       else toastTimer?.resume("hidden");
     };
     let settled = false;
+    let replaced = false;
     const finish = () => {
       if (settled) return;
       settled = true;
       toastTimer?.dispose();
       clearTimeout(announcementTimer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      const restoreFocus =
-        opts.toast && surface.contains(document.activeElement);
-      if (surface instanceof HTMLDialogElement && surface.open) surface.close();
-      surface.remove();
-      if (restoreFocus && previousFocus?.isConnected) previousFocus.focus();
-      resolve();
+      const remove = () => {
+        const restoreFocus =
+          opts.toast && surface.contains(document.activeElement);
+        if (surface instanceof HTMLDialogElement && surface.open)
+          surface.close();
+        surface.remove();
+        if (restoreFocus && previousFocus?.isConnected) previousFocus.focus();
+        resolve();
+      };
+      if (
+        opts.toast &&
+        !replaced &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        surface.setAttribute("data-dismissing", "");
+        setTimeout(remove, 150);
+      } else {
+        remove();
+      }
     };
-    surface.addEventListener(dismissEvent, finish, { once: true });
+    surface.addEventListener(
+      dismissEvent,
+      () => {
+        replaced = true;
+        finish();
+      },
+      { once: true },
+    );
 
     if (opts.toast) {
       const dismiss = document.createElement("button");
