@@ -1,4 +1,4 @@
-.interclip-alert {
+.alert {
   --alert-background: #fff;
   --alert-text: #151515;
   --alert-muted: #555;
@@ -76,7 +76,7 @@
   }
 }
 
-.interclip-toast {
+.toast {
   position: fixed;
   z-index: 1100;
   top: 1rem;
@@ -149,7 +149,7 @@
 }
 
 // Keep the most recent status readable by assistive technology after dismissal.
-.interclip-status {
+.alert-status {
   position: absolute;
   width: 1px;
   height: 1px;

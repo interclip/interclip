@@ -8,20 +8,19 @@ export interface AlertOptions {
 }
 
 // Keep this DOM-based: menu and page scripts bundle this helper separately.
-const dismissEvent = "interclip:dismiss-alert";
+const dismissEvent = "dismiss-alert";
 
 export const alertUser = async (opts: AlertOptions, reload = false) => {
   await new Promise<void>((resolve) => {
-    const className = opts.toast ? "interclip-toast" : "interclip-dialog";
+    const className = opts.toast ? "toast" : "alert-dialog";
     document
       .querySelector(`.${className}:not([data-dismissing])`)
       ?.dispatchEvent(new Event(dismissEvent));
 
     const surface = document.createElement(opts.toast ? "div" : "dialog");
-    surface.className = `interclip-alert ${className}`;
-    if (opts.toast && !opts.text)
-      surface.classList.add("interclip-toast--title-only");
-    const id = `interclip-alert-${crypto.randomUUID()}`;
+    surface.className = `alert ${className}`;
+    if (opts.toast && !opts.text) surface.classList.add("toast--title-only");
+    const id = `alert-${crypto.randomUUID()}`;
     const title = document.createElement("h2");
     title.id = `${id}-title`;
     title.textContent = opts.title;
@@ -119,11 +118,11 @@ export const alertUser = async (opts: AlertOptions, reload = false) => {
 
       // The empty live region exists before its text changes, including on
       // repeat copies. Keep its last status available after the visual toast fades.
-      let status = document.getElementById("interclip-status");
+      let status = document.getElementById("alert-status");
       if (!status) {
         status = document.createElement("div");
-        status.id = "interclip-status";
-        status.className = "interclip-status";
+        status.id = "alert-status";
+        status.className = "alert-status";
         status.setAttribute("role", "status");
         status.setAttribute("aria-atomic", "true");
         document.body.append(status);
