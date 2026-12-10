@@ -10,7 +10,6 @@
     "test:uploads": "vitest run tests/Frontend"
   },
   "devDependencies": {
-    "dark-mode-toggle": "^0.18.0",
     "esbuild": "^0.28.1",
     "prettier": "^3.9.5",
     "sass": "^1.101.0",

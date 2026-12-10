@@ -27,7 +27,7 @@
 <link rel="manifest" href="<?php echo ROOT ?>/site.webmanifest">
 
 <link rel="stylesheet" href="<?php echo ROOT ?>/css/menu.css">
-<link rel="stylesheet" href="<?php echo ROOT ?>/css/dark.css?v=<?php echo filemtime(ROOT_DIR . '/css/dark.css'); ?>" media="(prefers-color-scheme: dark)">
+<link id="darkTheme" rel="stylesheet" href="<?php echo ROOT ?>/css/dark.css?v=<?php echo filemtime(ROOT_DIR . '/css/dark.css'); ?>" media="(prefers-color-scheme: dark)">
 
 <!-- Meta tags -->
 <meta content="text/html; charset=UTF-8; X-Content-Type-Options=nosniff" http-equiv="Content-Type" />

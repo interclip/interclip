@@ -1,4 +1,3 @@
-<dark-mode-toggle id="dark-mode-toggle-1"></dark-mode-toggle>
 
 <dialog id="settingsModal" aria-labelledby="settingsTitle" closedby="any">
 
