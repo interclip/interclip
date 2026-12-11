@@ -305,7 +305,8 @@ export async function uploadFile(file: File) {
   uploadRequest.send(formData);
 }
 
-// Dragging a file or link over the page shows an overlay that takes the drop.
+// Dragging a file or link over the page shows an overlay; dropping it anywhere
+// on the page takes it.
 const overlay = document.getElementById("dropOverlay");
 const clipInput = document.getElementById(
   "search-input",
@@ -315,52 +316,65 @@ const accepts = {
   links: clipInput !== null,
 };
 
+// Browsers report leaving the page unreliably, so the overlay also hides
+// once dragover events (sent every few hundred ms) stop arriving.
+let hideTimer = 0;
 const hideOverlay = () => {
+  window.clearTimeout(hideTimer);
   if (!overlay) return;
   overlay.hidden = true;
   delete overlay.dataset.kind;
 };
 
-if (overlay) {
-  window.addEventListener("dragenter", (event) => {
-    const kind = dragKind(Array.from(event.dataTransfer?.types ?? []), accepts);
-    if (!kind) return;
-    event.preventDefault();
-    overlay.dataset.kind = kind;
-    overlay.hidden = false;
-  });
+const currentDrag = (event: DragEvent) =>
+  overlay
+    ? dragKind(Array.from(event.dataTransfer?.types ?? []), accepts)
+    : null;
 
-  overlay.addEventListener("dragover", (event) => {
-    event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-  });
-  // The overlay's children ignore the pointer, so this fires only on leaving.
-  overlay.addEventListener("dragleave", hideOverlay);
-
-  overlay.addEventListener("drop", (event) => {
-    event.preventDefault();
-    const kind = overlay.dataset.kind;
-    hideOverlay();
-    if (!event.dataTransfer) return;
-    if (kind === "file") {
-      confirmUpload(event.dataTransfer.files);
-    } else if (kind === "link" && clipInput) {
-      const link = droppedLink((type) => event.dataTransfer!.getData(type));
-      if (!link) return;
-      clipInput.value = link;
-      clipInput.focus();
+// Any drag the page takes is accepted everywhere on it, not only on the
+// overlay, so a drop never falls through to the browser opening the link.
+const onDragOver = (event: DragEvent) => {
+  const kind = currentDrag(event);
+  if (!kind) {
+    // A file dropped anywhere else must not replace the page.
+    if (event.dataTransfer?.types.includes("Files")) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "none";
     }
-  });
-}
-
-// A file dropped anywhere else must not replace the page.
-window.addEventListener("dragover", (event) => {
-  if (!event.dataTransfer?.types.includes("Files")) return;
+    return;
+  }
   event.preventDefault();
-  if (event.target !== overlay) event.dataTransfer.dropEffect = "none";
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  overlay!.dataset.kind = kind;
+  overlay!.hidden = false;
+  window.clearTimeout(hideTimer);
+  hideTimer = window.setTimeout(hideOverlay, 500);
+};
+window.addEventListener("dragenter", onDragOver);
+window.addEventListener("dragover", onDragOver);
+
+window.addEventListener("dragleave", (event) => {
+  // relatedTarget is null when the pointer leaves the window.
+  if (event.relatedTarget === null) hideOverlay();
 });
+
 window.addEventListener("drop", (event) => {
-  if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+  const kind = currentDrag(event);
+  hideOverlay();
+  if (!kind) {
+    if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    return;
+  }
+  event.preventDefault();
+  const data = event.dataTransfer!;
+  if (kind === "file") {
+    confirmUpload(data.files);
+  } else if (clipInput) {
+    const link = droppedLink((type) => data.getData(type));
+    if (!link) return;
+    clipInput.value = link;
+    clipInput.focus();
+  }
 });
 
 // The drop area opens the file picker.

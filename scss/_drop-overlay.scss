@@ -13,7 +13,7 @@
     display: none;
   }
 
-  // Only the overlay itself takes drag events, so leaving it means leaving.
+  // Drags are handled on the window; the overlay only shows the message.
   * {
     pointer-events: none;
   }
