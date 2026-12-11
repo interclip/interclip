@@ -1,8 +1,6 @@
 @import "colors";
 @import "upload-dialog";
-@import "copy";
 @import "globals";
-@import "mobile";
 
 // Desktop: the submit button sits inside the field. Phone: it drops below.
 .clip-form {
@@ -112,18 +110,4 @@
   white-space: nowrap;
   font-size: 13px;
   color: var(--card-muted);
-}
-
-.modal img {
-  margin: auto;
-}
-
-.modal {
-  max-height: 100vh;
-  display: none;
-  text-align: center;
-}
-
-.copy {
-  display: none;
 }
