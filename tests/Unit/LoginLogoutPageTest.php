@@ -18,6 +18,13 @@ it('asks again with a fresh token when logging out from a page left open too lon
         ->and($logout)->not()->toContain('validate();');
 });
 
+it('shows failed sign-ins on a page with a way to try again', function () {
+    $login = projectFile('public/login.php');
+
+    expect($login)->toContain("renderRouteError(401, null, 'login');")
+        ->and($login)->not()->toContain("exit('Authentication failed");
+});
+
 it('offers the actions each message page needs', function () {
     $errorPage = projectFile('includes/error.php');
     $router = projectFile('router.php');
@@ -25,5 +32,6 @@ it('offers the actions each message page needs', function () {
     expect($router)->toContain('function renderRouteError(int $status, ?array $copy = null, string $actions = \'home\'): never')
         ->and($errorPage)->toContain('[$errorTitle, $message] = $errorCopy ?? errorPageCopy($status);')
         ->and($errorPage)->toContain('<form method="POST" action="<?php echo ROOT ?>/logout">')
-        ->and($errorPage)->toContain('value="<?php echo escapeHtml(store()) ?>"');
+        ->and($errorPage)->toContain('value="<?php echo escapeHtml(store()) ?>"')
+        ->and($errorPage)->toContain('href="<?php echo ROOT ?>/login">Try again</a>');
 });

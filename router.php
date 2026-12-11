@@ -20,7 +20,7 @@ function startBrowserSession(): void
 
 /**
  * A page explaining an error. $copy overrides the title and message for the
- * status; $actions picks the buttons under it: home or logout.
+ * status; $actions picks the buttons under it: home, login or logout.
  *
  * @param array{0: string, 1: string}|null $copy
  */

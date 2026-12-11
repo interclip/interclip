@@ -38,6 +38,9 @@ startSecureSession();
                     <button type="submit" class="button button--primary button--large">Log out</button>
                 </form>
                 <a class="button button--large" href="<?php echo ROOT ?>/">Cancel</a>
+            <?php elseif ($errorActions === 'login') : ?>
+                <a class="button button--primary button--large" href="<?php echo ROOT ?>/login">Try again</a>
+                <a class="button button--large" href="<?php echo ROOT ?>/">Clip a link</a>
             <?php else : ?>
                 <a class="button button--primary button--large" href="<?php echo ROOT ?>/">Clip a link</a>
                 <a class="button button--large" href="<?php echo ROOT ?>/receive">Receive a clip</a>
