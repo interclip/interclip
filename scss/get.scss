@@ -86,3 +86,32 @@
     color: var(--page-muted);
   }
 }
+
+.retrieved-card--text {
+  padding: 20px;
+}
+
+.retrieved-pre {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  background: var(--field-bg);
+  font: 15px/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.retrieved-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--card-muted);
+}
+
+.retrieved-actions--text {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}

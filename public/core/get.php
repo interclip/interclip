@@ -3,6 +3,7 @@ include_once 'includes/lib/init.php';
 include_once 'includes/lib/headers.php';
 include_once 'includes/anti-csrf.php';
 include_once 'includes/lib/functions.php';
+include_once 'includes/lib/upload.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 validate();
@@ -34,6 +35,18 @@ $receiveError = match ($lookupError) {
   default => '',
 };
 $clip = $url !== null ? describeClipUrl($url) : null;
+
+// Text form clips are shown inline. Any storage problem falls back to the file card.
+$textClip = null;
+$textKey = $url !== null ? textClipObjectKey($url) : null;
+if ($textKey !== null) {
+  try {
+    $textClip = createUploadStorage($_ENV)->readTextPreview($textKey);
+    $clip['kind'] = 'text';
+  } catch (Throwable) {
+    $textClip = null;
+  }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -61,6 +74,9 @@ $clip = $url !== null ? describeClipUrl($url) : null;
         <h1>Here is your <?php echo $clip['kind'] ?></h1>
         <p>Saved under the code <span class="mono retrieved-code"><?php echo escapeHtml($user_code) ?></span></p>
       </div>
+      <?php if ($textClip !== null) : ?>
+        <?php include "includes/components/html/text-clip.php"; ?>
+      <?php else : ?>
       <div class="card retrieved-card">
         <div class="retrieved-target">
           <span class="retrieved-icon">
@@ -94,6 +110,7 @@ $clip = $url !== null ? describeClipUrl($url) : null;
           </button>
         </div>
       </div>
+      <?php endif; ?>
       <p class="page-note"><a href="<?php echo ROOT ?>/receive">Receive another clip</a></p>
     <?php else : ?>
       <div class="page-intro">
