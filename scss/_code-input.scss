@@ -1,0 +1,29 @@
+// Five boxes drawn behind a single input; letter-spacing puts one character
+// in each box, so the field needs no JavaScript.
+@function code-boxes($width, $height, $box, $step, $stroke) {
+  $rects: "";
+  @for $i from 0 through 4 {
+    $rects: $rects +
+      "<rect x='#{1 + $i * $step}' y='1' width='#{$box}' height='#{$height - 2}' rx='11'/>";
+  }
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='#{$width}' height='#{$height}' fill='none' stroke='#{$stroke}' stroke-width='2'>#{$rects}</svg>");
+}
+
+// Stroke colours are URL-encoded hex values.
+@mixin code-input-boxes($stroke) {
+  .code-input input {
+    background-image: code-boxes(320, 76, 54, 66, $stroke);
+
+    &:focus {
+      background-image: code-boxes(320, 76, 54, 66, "%231169d0");
+    }
+
+    @media (max-width: 480px) {
+      background-image: code-boxes(292, 64, 50, 60, $stroke);
+
+      &:focus {
+        background-image: code-boxes(292, 64, 50, 60, "%231169d0");
+      }
+    }
+  }
+}

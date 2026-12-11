@@ -1,58 +1,62 @@
-@import "colors";
-@import "button";
 @import "globals";
+@import "code-input";
 
-.wrapper {
-  font-size: 1.5em;
-  font-weight: bold;
-  text-align: center;
-}
+.receive-card {
+  max-width: 440px;
+  padding: 24px;
 
-p {
-  color: #fff;
-}
+  @media (max-width: 480px) {
+    padding: 20px;
+  }
 
-body {
-  display: flex;
-  flex-direction: column;
-}
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 
-main {
-  align-self: center;
-  margin-top: 20vh;
-}
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
 
-#code::placeholder {
-  color: #ddd !important;
-}
-
-input[type="text"] {
-  outline: none;
-  border: none;
-  border-bottom: 1px solid #fff;
-  width: 200px;
-  font-size: 2em;
-  margin-bottom: 3rem;
-  background: $primaryBlue;
-  color: white;
-  text-align: center;
-
-  &::placeholder {
-    color: #cfcfcf;
-    opacity: 1;
+  .button {
+    width: 100%;
   }
 }
 
-#modalpage {
-  position: fixed; /* Sit on top of the page content */
-  display: none; /* Hidden by default */
-  width: 100%; /* Full width (cover the whole page) */
-  height: 100%; /* Full height (cover the whole page) */
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 1); /* Black background with opacity */
-  z-index: 2; /* Specify a stack order in case you're using a different order for other elements */
-  cursor: pointer; /* Add a pointer on hover */
+.code-input {
+  width: 320px;
+  margin: 0 auto;
+
+  input {
+    box-sizing: border-box;
+    width: 368px;
+    height: 76px;
+    padding: 0 0 0 calc(28px - 0.5ch);
+    border: 0;
+    background: no-repeat;
+    color: var(--card-text);
+    font: 600 32px var(--font-mono);
+    font-variant-ligatures: none;
+    letter-spacing: calc(66px - 1ch);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    width: 292px;
+
+    input {
+      width: 334px;
+      height: 64px;
+      padding-left: calc(26px - 0.5ch);
+      letter-spacing: calc(60px - 1ch);
+    }
+  }
 }
+
+@include code-input-boxes("%23858585");
