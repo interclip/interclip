@@ -6,6 +6,9 @@ bindCopyButtons();
 declare global {
   const code: string;
   const clipLabel: string;
+  const clipExpiresAt: number | null;
+  const justCreated: boolean;
 }
 
-rememberClip(code, clipLabel);
+// Reloading or bookmarking the page must not add the clip again.
+if (justCreated) rememberClip(code, clipLabel, clipExpiresAt ?? undefined);

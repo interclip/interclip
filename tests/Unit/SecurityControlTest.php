@@ -24,12 +24,15 @@ it('checks CSRF before creating a browser-submitted clip', function () {
     $check = strpos($controller, "if (!validateCsrfToken(csrfTokenFromRequest())) {\n  \$clipFailure = 'expired';");
     $create = strpos($controller, 'createClip($url)');
     $failureExit = strpos($controller, "include ROOT_DIR . '/public/index.php';\n  exit;");
+    $redirect = strpos($controller, "header('Location: ' . ROOT . '/new/' . rawurlencode(\$usr), true, 303);");
 
     expect($check)->toBeInt()
         ->and($create)->toBeInt()
         ->and($failureExit)->toBeInt()
+        ->and($redirect)->toBeInt()
         ->and($check)->toBeLessThan($create)
-        ->and($failureExit)->toBeLessThan(strpos($controller, '<!DOCTYPE html>'));
+        ->and($failureExit)->toBeLessThan($redirect)
+        ->and($controller)->not()->toContain('<!DOCTYPE html>');
 });
 
 it('checks CSRF before looking up a browser-submitted code', function () {
@@ -44,7 +47,7 @@ it('checks CSRF before looking up a browser-submitted code', function () {
 });
 
 it('sets browser clip error statuses before rendering output', function () {
-    foreach (['set.php', 'get.php'] as $controllerName) {
+    foreach (['get.php'] as $controllerName) {
         $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/' . $controllerName);
         expect(strpos($controller, 'http_response_code('))->toBeLessThan(strpos($controller, '<!DOCTYPE html>'));
     }
@@ -233,7 +236,7 @@ it('keeps application scripts out of Cloudflare Rocket Loader', function () {
         'includes/menu.php',
         'public/admin.php',
         'public/core/get.php',
-        'public/core/set.php',
+        'public/new.php',
         'public/file.php',
         'public/index.php',
     ];

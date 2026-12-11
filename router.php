@@ -162,6 +162,36 @@ if ($routePath === '/api/admin/file-stats') {
     exit;
 }
 
+// A clip's result page. /set redirects here after saving, so reloading or
+// bookmarking it shows the clip again instead of resubmitting the form.
+if (preg_match('#\A/new/([A-Za-z0-9]{5})\z#', $routePath, $newClip) === 1) {
+    if ($effectiveMethod !== 'GET') {
+        rejectHtmlMethod(['GET', 'HEAD']);
+    }
+
+    startBrowserSession();
+    $user_code = $newClip[1];
+    require_once ROOT_DIR . '/includes/lib/functions.php';
+    require ROOT_DIR . '/includes/components/get.php';
+    [$clipRecord, $limited] = withRateLimitCaught(fn () => lookupClip($user_code));
+    if ($clipRecord === null) {
+        if ($limited !== null) {
+            [$status, $retryAfter] = $limited;
+            renderReceiveForm($status, $user_code, $status === 429 ? 'busy' : 'unavailable', $retryAfter);
+        }
+        renderReceiveForm(404, $user_code, 'missing-clip');
+    }
+
+    // Only the first view after creating it adds the clip to recent clips.
+    $justCreated = ($_SESSION['new-clip'] ?? null) === $user_code;
+    unset($_SESSION['new-clip']);
+    $usr = $user_code;
+    $url = $clipRecord['url'];
+    $expiresAt = $clipRecord['expiresAt'];
+    require ROOT_DIR . '/public/new.php';
+    exit;
+}
+
 $clipCode = trim($routePath, '/');
 if (isValidClipCode($clipCode)) {
     if ($effectiveMethod !== 'GET') {
