@@ -91,7 +91,11 @@ export const getRecentlyMadeClipEntries = (): RecentClip[] => {
   }
 };
 
-export const rememberClip = (clipCode: string, label = "") => {
+export const rememberClip = (
+  clipCode: string,
+  label = "",
+  expiresAt = Date.now() + RECENT_CLIP_TTL_MS,
+) => {
   if (!isClipCode(clipCode)) return;
 
   const recentClips = getRecentlyMadeClipEntries().filter(
@@ -99,7 +103,7 @@ export const rememberClip = (clipCode: string, label = "") => {
   );
   recentClips.unshift({
     code: clipCode,
-    expiresAt: Date.now() + RECENT_CLIP_TTL_MS,
+    expiresAt,
     label: label.slice(0, MAX_LABEL_LENGTH),
   });
 

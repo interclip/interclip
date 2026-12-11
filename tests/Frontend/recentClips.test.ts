@@ -59,3 +59,13 @@ test("asks before removing local data, counting recent clips", () => {
   expect(removeDataPrompt(1)).toBe("Remove 1 recent clip and your settings?");
   expect(removeDataPrompt(2)).toBe("Remove 2 recent clips and your settings?");
 });
+
+test("keeps the expiry the server gives instead of starting a new 48 hours", () => {
+  stubSessionStorage();
+  const expiresAt = Date.now() + 5 * HOUR;
+  rememberClip("x7Kq2", "example.com", expiresAt);
+  expect(getRecentlyMadeClipEntries()).toMatchObject([
+    { code: "x7Kq2", expiresAt },
+  ]);
+  vi.unstubAllGlobals();
+});
