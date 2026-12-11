@@ -98,7 +98,7 @@ if ($clipFailure !== null) {
         <figcaption>Scan to open</figcaption>
       </figure>
     </div>
-    <p class="page-note">Expires within 48 hours · <a href="<?php echo ROOT ?>/">Clip another link</a></p>
+    <p class="page-note">Expires in 48 hours · <a href="<?php echo ROOT ?>/">Clip another link</a></p>
     <script data-cfasync="false" nonce="<?php echo escapeHtml(cspNonce()) ?>">
       const code = <?php echo json_encode($usr, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
       const clipLabel = <?php echo json_encode(describeClipUrl($url)['label'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
