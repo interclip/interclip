@@ -1,16 +1,6 @@
+// Form controls do not inherit the page font on their own.
 * {
-  /* Ref: https://tailwindcss.com/docs/font-family */
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-}
-
-/* 
-  Make the code a font which makes differentiating between some similar characters a smaller hassle
-  Ref: https://tailwindcss.com/docs/font-family
-*/
-.mono {
-  font-family: monospace;
+  font-family: var(--font-sans);
 }
 
 body {
@@ -25,4 +15,3 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-
