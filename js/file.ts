@@ -1,6 +1,7 @@
 import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
 import { a11yClick, alertUser } from "./ui-helpers";
 import { formatBytes } from "./lib/utils";
+import { describeUploadFailure, skippedFilesNote } from "./lib/uploadMessages";
 import {
   catchall,
   object,
@@ -12,19 +13,14 @@ import {
 
 const modal = document.getElementById("modal") as HTMLDialogElement;
 const dropzone = document.getElementById("dropzone");
-const storageProvider = document.getElementById(
-  "provider",
-) as HTMLSelectElement;
 const cancelUploadButton = document.getElementById(
   "cancel-upload",
-) as HTMLSpanElement;
+) as HTMLButtonElement;
 const gistForm = document.getElementById("gist") as HTMLFormElement | null;
 
 if (gistForm) {
   gistForm.onsubmit = async (e) => {
     e.preventDefault();
-
-    if (!e.target) return await showError("Huh");
 
     const formData = new FormData(e.target as HTMLFormElement);
     const entries = formData.entries();
@@ -39,14 +35,55 @@ if (gistForm) {
   };
 }
 
-const showError = async (message: string) => {
-  modal.close();
-  await alertUser({
-    title: "Something's went wrong",
-    text: message,
-    icon: "error",
-  });
+// The dialog shows one state at a time; the text inside comes from PHP.
+type UploadState = "confirm" | "uploading" | "failed";
+let selectedFile: File | null = null;
+let lastPercent = 0;
+let pickFile = () => {};
+
+const fill = (selector: string, text: string) => {
+  for (const el of modal.querySelectorAll<HTMLElement>(selector)) {
+    el.textContent = text;
+  }
 };
+
+const showState = (state: UploadState) => {
+  modal.dataset.state = state;
+  modal.setAttribute("aria-labelledby", `upload-title-${state}`);
+  if (!modal.open) modal.showModal();
+};
+
+const selectFile = (file: File, skipped = 0) => {
+  selectedFile = file;
+  fill("[data-upload-name]", file.name);
+  fill("[data-upload-size]", formatBytes(file.size, 1));
+  fill("[data-upload-skipped]", skippedFilesNote(skipped));
+};
+
+const confirmUpload = (files: ArrayLike<File>) => {
+  const [file, ...others] = Array.from(files);
+  if (!file) return;
+  selectFile(file, others.length);
+  showState("confirm");
+};
+
+const showError = async (message: string) => {
+  fill("[data-upload-error]", describeUploadFailure(message, lastPercent));
+  showState("failed");
+};
+
+for (const button of modal.querySelectorAll("[data-upload-start]")) {
+  button.addEventListener("click", () => {
+    if (selectedFile) uploadFile(selectedFile);
+  });
+}
+modal
+  .querySelector("[data-upload-close]")
+  ?.addEventListener("click", () => modal.close());
+modal.querySelector("[data-upload-choose]")?.addEventListener("click", () => {
+  modal.close();
+  pickFile();
+});
 
 declare global {
   const csrfToken: string;
@@ -99,37 +136,14 @@ const progressBar = document.getElementById(
 const fileProgress = document.getElementById(
   "file-progress",
 ) as HTMLSpanElement;
-const percentages: NodeListOf<HTMLSpanElement> =
-  document.querySelectorAll(".percentage-bar");
-
-/**
- * This function makes sure that the percentage text is always overlayed over the progress bar
- */
 const updatePercentage = (percentage = 0) => {
-  percentage = Math.round(percentage);
-  progressBar.value = percentage;
-
-  percentages[1].style.clipPath = `inset(0 0 0 ${percentage}%)`;
-  for (const el of percentages) {
-    el.innerText = percentage + "%";
-    el.style.top =
-      progressBar.offsetTop +
-      progressBar.offsetHeight / 2 -
-      el.offsetHeight / 2 +
-      "px";
-    el.style.left =
-      progressBar.offsetLeft +
-      progressBar.offsetWidth / 2 -
-      el.offsetWidth / 2 +
-      "px";
-  }
+  lastPercent = Math.round(percentage);
+  progressBar.value = lastPercent;
+  fill("[data-upload-percent]", `${lastPercent}%`);
 };
 
-const setProgressElementsVisibility = (visibility: "visible" | "hidden") => {
-  progressBar.style.visibility = visibility;
-  percentages.forEach(
-    (percentage) => (percentage.style.visibility = visibility),
-  );
+const showBytes = (loaded: number, total: number) => {
+  fileProgress.textContent = `${formatBytes(loaded, 1)} of ${formatBytes(total, 1)}`;
 };
 
 const presignedUploadSchema = object({
@@ -149,17 +163,17 @@ const presignedUploadSchema = object({
 });
 
 export async function uploadFile(file: File) {
+  selectFile(file);
+  updatePercentage(0);
+  fileProgress.textContent = "Preparing upload";
   if (file.size < 1 || file.size > fileUploadLimit) {
     return await showError(
       `Files must be between 1 byte and ${formatBytes(fileUploadLimit)}.`,
     );
   }
+  showState("uploading");
   if (file.size > 1024 ** 3) {
     const controller = new AbortController();
-    modal.showModal();
-    setProgressElementsVisibility("visible");
-    updatePercentage(0);
-    fileProgress.innerText = "Preparing upload";
     registerDomAction(cancelUploadButton, () => controller.abort());
     modal.onclose = () => controller.abort();
     try {
@@ -169,7 +183,7 @@ export async function uploadFile(file: File) {
         signal: controller.signal,
         progress: (loaded) => {
           updatePercentage((loaded / file.size) * 100);
-          fileProgress.innerText = `${formatBytes(loaded)} / ${formatBytes(file.size)}`;
+          showBytes(loaded, file.size);
         },
       });
       modal.onclose = null;
@@ -183,150 +197,112 @@ export async function uploadFile(file: File) {
     }
     return;
   }
-  const formData = new FormData();
-  formData.append("uploaded_file", file);
+  const controller = new AbortController();
+  const { signal } = controller;
 
-  modal.showModal();
+  registerDomAction(cancelUploadButton, () => {
+    controller.abort();
+  });
 
-  if (storageProvider && storageProvider.value === "ipfs") {
-    // The progress bar is not available for the fetch request, so hide the progress bar
-    setProgressElementsVisibility("hidden");
-    //percentage.innerText = "Uploading to IPFS....";
+  modal.onclose = () => {
+    controller.abort();
+  };
 
-    let providerEndpoint = "https://ipfs.interclip.app";
-
-    if (file.type.match(new RegExp("video/.{1,10}"))) {
-      // If the file is a video, don't use Cloudflare, because it blocks it
-      providerEndpoint = "https://ipfs.io";
-    }
-
-    // Use fetch to upload to IPFS
-    fetch("https://ipfs.infura.io:5001/api/v0/add", {
-      method: "post",
-      body: formData,
-    })
-      .then((res) => {
-        return res.json();
-      })
-      .then((obj) => {
-        submitClip(
-          `${providerEndpoint}/ipfs/${obj.Hash}?filename=${encodeURIComponent(
-            file.name,
-          )}`,
-        );
-      });
-  } else {
-    setProgressElementsVisibility("hidden");
-    fileProgress.innerText = "Preparing upload";
-
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    registerDomAction(cancelUploadButton, () => {
-      controller.abort();
-    });
-
-    modal.onclose = () => {
-      controller.abort();
-    };
-
-    const uploadUrlResponse = await fetch(`${root}/api/file`, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-        "X-CSRF-Token": csrfToken,
-      },
-      body: JSON.stringify({
-        name: file.name,
-        type: file.type,
-        size: file.size,
-      }),
-      signal,
-    }).catch((e) => {
+  const uploadUrlResponse = await fetch(`${root}/api/file`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    }),
+    signal,
+  }).catch((e) => {
+    if (!signal.aborted) {
       showError(e instanceof Error ? e.message : "Network Error");
-    });
+    }
+  });
 
-    if (!uploadUrlResponse) {
-      modal.close();
-      return;
+  if (!uploadUrlResponse) {
+    if (signal.aborted) modal.close();
+    return;
+  }
+
+  // Upload the file to the presigned URL
+  if (!uploadUrlResponse.ok) {
+    switch (uploadUrlResponse.status) {
+      case 404:
+        return await showError("API Endpoint not found");
+      case 413:
+        return await showError((await uploadUrlResponse.json()).result);
+      case 500:
+        return await showError(
+          "The server failed to initiate the upload. Please try again later",
+        );
+      case 503:
+        return await showError((await uploadUrlResponse.json()).result);
     }
 
-    // Upload the file to the presigned URL
-    if (!uploadUrlResponse.ok) {
-      switch (uploadUrlResponse.status) {
-        case 404:
-          return await showError("API Endpoint not found");
-        case 413:
-          return await showError((await uploadUrlResponse.json()).result);
-        case 500:
-          return await showError(
-            "The server failed to initiate the upload. Please try again later",
-          );
-        case 503:
-          return await showError((await uploadUrlResponse.json()).result);
-      }
+    return await showError(await uploadUrlResponse.text());
+  }
 
-      return await showError(await uploadUrlResponse.text());
-    }
-
-    const presignedUpload = presignedUploadSchema.safeParse(
-      await uploadUrlResponse.json().catch(() => null),
+  const presignedUpload = presignedUploadSchema.safeParse(
+    await uploadUrlResponse.json().catch(() => null),
+  );
+  if (!presignedUpload.success) {
+    return await showError(
+      "The upload service returned an invalid destination",
     );
-    if (!presignedUpload.success) {
-      return await showError(
-        "The upload service returned an invalid destination",
+  }
+
+  const { url, fields } = presignedUpload.data;
+  const formData = new FormData();
+
+  Object.entries({ ...fields, file }).forEach(([key, value]) => {
+    formData.append(key, value);
+  });
+
+  const uploadRequest = new XMLHttpRequest();
+
+  uploadRequest.upload.onprogress = (event) => {
+    updatePercentage((event.loaded / event.total) * 100);
+    showBytes(event.loaded, event.total);
+  };
+  uploadRequest.upload.onloadstart = () => {
+    registerDomAction(cancelUploadButton, () => uploadRequest.abort());
+  };
+
+  uploadRequest.onerror = async () => {
+    await showError("Network Error");
+  };
+
+  uploadRequest.onabort = async () => {
+    console.warn("Upload Aborted");
+    modal.close();
+  };
+
+  uploadRequest.onload = () => {
+    const { status } = uploadRequest;
+    if (status >= 400) {
+      showError(`Upload failed with HTTP ${status}`);
+    } else {
+      const [prefix, ...key] = fields.key.split("/");
+      showCode(
+        `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
       );
     }
+  };
 
-    const { url, fields } = presignedUpload.data;
-    const formData = new FormData();
+  modal.onclose = () => {
+    uploadRequest.abort();
+  };
 
-    Object.entries({ ...fields, file }).forEach(([key, value]) => {
-      formData.append(key, value);
-    });
-
-    const uploadRequest = new XMLHttpRequest();
-
-    uploadRequest.upload.onprogress = (event) => {
-      updatePercentage((event.loaded / event.total) * 100);
-      fileProgress.innerText = `${formatBytes(event.loaded)} / ${formatBytes(
-        event.total,
-      )}`;
-    };
-    uploadRequest.upload.onloadstart = () => {
-      registerDomAction(cancelUploadButton, () => uploadRequest.abort());
-      setProgressElementsVisibility("visible");
-    };
-
-    uploadRequest.onerror = async () => {
-      await showError("Network Error");
-    };
-
-    uploadRequest.onabort = async () => {
-      console.warn("Upload Aborted");
-      modal.close();
-    };
-
-    uploadRequest.onload = () => {
-      const { status } = uploadRequest;
-      if (status >= 400) {
-        showError(`Upload failed with HTTP ${status}`);
-      } else {
-        const [prefix, ...key] = fields.key.split("/");
-        showCode(
-          `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
-        );
-      }
-    };
-
-    modal.onclose = () => {
-      uploadRequest.abort();
-    };
-
-    uploadRequest.open("POST", url);
-    uploadRequest.send(formData);
-  }
+  uploadRequest.open("POST", url);
+  uploadRequest.send(formData);
 }
 
 function triggerCallback(e: DragEvent | Event, callback: () => {}) {
@@ -385,6 +361,10 @@ function makeDroppable(element: HTMLElement, callback: any) {
     triggerCallback(e, callback);
   });
   element.appendChild(input);
+  pickFile = () => {
+    input.value = "";
+    input.click();
+  };
 
   element.addEventListener("dragover", (e: DragEvent) => {
     e.preventDefault();
@@ -433,49 +413,19 @@ function makeDroppable(element: HTMLElement, callback: any) {
   });
 
   if (dropzone) {
-    dropzone.onclick = () => {
-      input.value = "";
-      input.click();
-    };
-
-    dropzone.onkeydown = (event) => {
-      if (a11yClick(event)) {
-        input.value = "";
-        input.click();
-      }
-    };
+    dropzone.onclick = () => pickFile();
   }
 }
 
-makeDroppable(document.body, async (files: File[]) => {
-  if (dropzone) {
-    dropzone.classList.remove("dragover");
-  }
-
-  const [file] = files;
-
-  if (file.type.startsWith("image/")) {
-    const image = new Image(200);
-    image.src = URL.createObjectURL(file);
-  }
-
-  const fileNameElement = document.createElement("p");
-  fileNameElement.innerText = file.name;
-
-  updatePercentage(0);
-
-  uploadFile(file);
+makeDroppable(document.body, (files: FileList) => {
+  dropzone?.classList.remove("dragover");
+  confirmUpload(files);
 });
 
 document.onpaste = (event) => {
-  const items = event.clipboardData?.items;
-  if (!items) return;
-  for (const item of items) {
-    if (item.kind === "file") {
-      const blob = item.getAsFile();
-      uploadFile(blob!);
-    }
-  }
+  const files = Array.from(event.clipboardData?.items ?? [])
+    .filter((item) => item.kind === "file")
+    .map((item) => item.getAsFile())
+    .filter((file): file is File => file !== null);
+  confirmUpload(files);
 };
-
-updatePercentage();

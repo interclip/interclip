@@ -1,9 +1,8 @@
 @import "colors";
-@import "progressbar";
+@import "upload-dialog";
 @import "copy";
 @import "globals";
 @import "mobile";
-@import "fileModal";
 
 // Desktop: the submit button sits inside the field. Phone: it drops below.
 .clip-form {

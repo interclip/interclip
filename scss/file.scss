@@ -1,8 +1,7 @@
-@import "progressbar";
+@import "upload-dialog";
 @import "copy";
 @import "globals";
 @import "mobile";
-@import "fileModal";
 
 // The whole page is a drop target while a file is dragged over it.
 body.dragover {
