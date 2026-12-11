@@ -1,0 +1,33 @@
+// Light theme values. dark.scss overrides the same custom properties.
+:root {
+  --page-bg: #1169d0;
+  --page-text: #ffffff;
+  --page-muted: #eef5ff;
+  --header-bg: #333333;
+
+  --card-bg: #ffffff;
+  --card-text: #151515;
+  --card-muted: #555555;
+  --card-line: #e6e6e6;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.16);
+
+  --soft: #f1f3f5;
+  --thumb: #ffffff;
+  --field-bg: #ffffff;
+  --field-line: #858585;
+
+  --accent: #1169d0;
+  --primary: #1169d0;
+  --on-primary: #ffffff;
+  --progress: #489afb;
+  --danger: #c4231d;
+  --danger-line: rgba(196, 35, 29, 0.45);
+  --glow: rgba(17, 105, 208, 0.25);
+  --focus: #ffffff;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas,
+    monospace;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

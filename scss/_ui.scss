@@ -1,0 +1,306 @@
+// Shared building blocks for the redesigned pages.
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.rise {
+  animation: rise 320ms var(--ease-out) both;
+}
+
+dialog[open] {
+  animation: pop 220ms var(--ease-out) both;
+}
+
+dialog[open]::backdrop {
+  animation: fade 220ms ease both;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+// Page shell: a centred column below the header.
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 48px 24px 96px;
+  text-align: center;
+
+  @media (max-width: 480px) {
+    padding: 24px 16px 56px;
+  }
+}
+
+.page-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  h1 {
+    margin: 0;
+    font-size: 44px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+
+    @media (max-width: 480px) {
+      font-size: 28px;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--page-muted);
+  }
+}
+
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  border: 1px solid var(--card-line);
+  box-shadow: var(--card-shadow);
+  text-align: left;
+
+  a {
+    color: var(--accent);
+  }
+
+  @media (max-width: 480px) {
+    padding: 12px;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--soft);
+  color: var(--card-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    filter 180ms ease,
+    transform 120ms ease;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  svg {
+    flex: none;
+  }
+
+  &.button--primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  &.button--danger {
+    border-color: var(--danger-line);
+    background: transparent;
+    color: var(--danger);
+  }
+
+  &.button--large {
+    height: 48px;
+  }
+
+  .card & {
+    color: var(--card-text);
+
+    &.button--primary {
+      color: var(--on-primary);
+    }
+
+    &.button--danger {
+      color: var(--danger);
+    }
+  }
+}
+
+// Text input with an icon and an optional inline button.
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 60px;
+  padding: 0 7px 0 16px;
+  background: var(--field-bg);
+  border: 1px solid var(--field-line);
+  border-radius: 12px;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+
+  &:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--glow);
+  }
+
+  > svg {
+    color: var(--card-muted);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--card-text);
+    font: inherit;
+    font-size: 16px;
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--card-muted);
+      opacity: 1;
+    }
+  }
+}
+
+// Segmented control built from radio inputs. Set --count for 3+ options.
+.seg {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--soft);
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    height: 38px;
+    line-height: 38px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--card-muted);
+    cursor: pointer;
+    transition:
+      color 180ms ease,
+      background-color 250ms var(--ease-out),
+      box-shadow 250ms var(--ease-out);
+  }
+
+  input:checked + label {
+    color: var(--card-text);
+    background: var(--thumb);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+
+  input:focus-visible + label {
+    outline: 3px solid var(--accent);
+  }
+}
+
+progress.bar {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--soft);
+
+  &::-webkit-progress-bar {
+    background: var(--soft);
+  }
+
+  &::-webkit-progress-value {
+    background: var(--progress);
+    transition: width 300ms ease;
+  }
+
+  &::-moz-progress-bar {
+    background: var(--progress);
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.card :is(a, button, textarea, summary):focus-visible,
+dialog :is(a, button, textarea, summary):focus-visible {
+  outline-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

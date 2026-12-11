@@ -1,5 +1,31 @@
 @import "colors";
 
+:root {
+  --page-bg: #151515;
+  --page-text: #e4e4e4;
+  --page-muted: #a8a8a8;
+  --header-bg: #262626;
+
+  --card-bg: #1d1d1d;
+  --card-text: #e4e4e4;
+  --card-muted: #a8a8a8;
+  --card-line: #2e2e2e;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.28);
+
+  --soft: #272727;
+  --thumb: #3a3a3a;
+  --field-bg: #151515;
+  --field-line: #6b6b6b;
+
+  --accent: #56a0fa;
+  --danger: #ff9a96;
+  --danger-line: rgba(255, 120, 110, 0.45);
+  --glow: rgba(86, 160, 250, 0.28);
+  --focus: #56a0fa;
+
+  color-scheme: dark;
+}
+
 body,
 html,
 .select,
