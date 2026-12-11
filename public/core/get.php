@@ -8,6 +8,7 @@ include_once 'includes/lib/upload.php';
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 $user_code = isset($_POST['user']) && is_string($_POST['user']) ? clipCodeFromInput($_POST['user']) : '';
 $lookupError = '';
+$retryAfter = 0;
 $url = null;
 if (!validateCsrfToken(csrfTokenFromRequest())) {
   // The form is shown again with a fresh token and the code kept.
@@ -21,15 +22,19 @@ if (!validateCsrfToken(csrfTokenFromRequest())) {
   http_response_code(400);
 } else {
   include_once "includes/components/get.php";
-  $url = lookupClipUrl($user_code);
-  if ($url === null) {
+  [$url, $limited] = withRateLimitCaught(fn () => lookupClipUrl($user_code));
+  if ($limited !== null) {
+    // The limiter has set the status and Retry-After header.
+    [$status, $retryAfter] = $limited;
+    $lookupError = $status === 429 ? 'busy' : 'unavailable';
+  } elseif ($url === null) {
     $lookupError = 'missing-clip';
     http_response_code(404);
   }
 }
 
 $receiveCode = $user_code;
-$receiveError = receiveFormError($lookupError, $user_code);
+$receiveError = receiveFormError($lookupError, $user_code, $retryAfter);
 $clip = $url !== null ? describeClipUrl($url) : null;
 
 // Text form clips are shown inline. Any storage problem falls back to the file card.

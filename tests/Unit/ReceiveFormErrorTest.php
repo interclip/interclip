@@ -13,3 +13,9 @@ it('explains each way receiving a clip can fail', function (string $reason, stri
 it('escapes the code it repeats back', function () {
     expect(receiveFormError('missing-clip', '<i>'))->toContain('<b class="mono">&lt;i&gt;</b>');
 });
+
+it('says how long to wait when lookups are rate limited', function () {
+    expect(receiveFormError('busy', 'x7Kq2', 60))->toBe('Too many lookups in a short time. Try again in 60 seconds.')
+        ->and(receiveFormError('busy', 'x7Kq2', 1))->toBe('Too many lookups in a short time. Try again in 1 second.')
+        ->and(receiveFormError('unavailable', 'x7Kq2'))->toBe('Codes can’t be looked up right now. Try again in a moment.');
+});

@@ -12,6 +12,32 @@ function onRateLimited(?callable $handler): void
     $GLOBALS['rateLimitHandler'] = $handler;
 }
 
+/**
+ * Runs $work and returns [result, null], or [null, [status, retryAfter]] when it
+ * hits a rate limit, so the page can explain the wait instead of exiting.
+ *
+ * @return array{0: mixed, 1: array{0: int, 1: int}|null}
+ */
+function withRateLimitCaught(callable $work): array
+{
+    $limited = null;
+    onRateLimited(function (int $status, int $retryAfter) use (&$limited): never {
+        $limited = [$status, $retryAfter];
+        throw new RuntimeException('Rate limited.');
+    });
+
+    try {
+        return [$work(), null];
+    } catch (RuntimeException $exception) {
+        if ($limited === null) {
+            throw $exception;
+        }
+        return [null, $limited];
+    } finally {
+        onRateLimited(null);
+    }
+}
+
 function abortRateLimitedRequest(int $status, int $retryAfter, string $message): never
 {
     $retryAfter = max(1, $retryAfter);

@@ -217,9 +217,12 @@ function withDefaultScheme(string $input): string
  * The message under the receive field for a failed lookup, as HTML. Empty when
  * nothing went wrong.
  */
-function receiveFormError(string $reason, string $code): string
+function receiveFormError(string $reason, string $code, int $retryAfter = 0): string
 {
     return match ($reason) {
+        'busy' => 'Too many lookups in a short time. Try again in ' . $retryAfter
+            . ($retryAfter === 1 ? ' second.' : ' seconds.'),
+        'unavailable' => 'Codes can’t be looked up right now. Try again in a moment.',
         'missing' => 'Enter the 5-character code.',
         'invalid' => 'Codes are 5 letters or digits.',
         'missing-clip' => 'No clip found for <b class="mono">' . escapeHtml($code)

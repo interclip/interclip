@@ -21,3 +21,23 @@ it('never tells the page to wait less than a second', function () {
     expect(fn () => abortRateLimitedRequest(503, 0, 'service unavailable'))
         ->toThrow(RuntimeException::class, 'after 1');
 });
+
+it('returns a hit limit to the caller instead of ending the request', function () {
+    [$result, $limited] = withRateLimitCaught(function () {
+        abortRateLimitedRequest(429, 30, 'rate limited');
+    });
+
+    expect($result)->toBeNull()
+        ->and($limited)->toBe([429, 30]);
+});
+
+it('passes the result through when no limit is hit', function () {
+    expect(withRateLimitCaught(fn () => 'https://example.com'))
+        ->toBe(['https://example.com', null]);
+});
+
+it('removes its handler afterwards', function () {
+    withRateLimitCaught(fn () => null);
+
+    expect($GLOBALS['rateLimitHandler'] ?? null)->toBeNull();
+});

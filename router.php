@@ -29,15 +29,15 @@ function renderRouteError(int $status): never
     exit;
 }
 
-/** A short link with no clip: the receive form, with the code ready to fix. */
-function renderCodeNotFound(string $code): never
+/** The receive form with a short link's code ready to fix and why it failed. */
+function renderReceiveForm(int $status, string $code, string $reason, int $retryAfter = 0): never
 {
     global $conn, $isStaff, $user;
 
-    http_response_code(404);
+    http_response_code($status);
     startBrowserSession();
     $receiveCode = $code;
-    $receiveError = receiveFormError('missing-clip', $code);
+    $receiveError = receiveFormError($reason, $code, $retryAfter);
     require ROOT_DIR . '/public/receive.php';
     exit;
 }
@@ -171,12 +171,16 @@ if (isValidClipCode($clipCode)) {
     $user_code = $clipCode;
     require_once ROOT_DIR . '/includes/lib/functions.php';
     require ROOT_DIR . '/includes/components/get.php';
-    $url = lookupClipUrl($user_code);
+    [$url, $limited] = withRateLimitCaught(fn () => lookupClipUrl($user_code));
     if ($url !== null) {
         reDir($url);
     }
+    if ($limited !== null) {
+        [$status, $retryAfter] = $limited;
+        renderReceiveForm($status, $user_code, $status === 429 ? 'busy' : 'unavailable', $retryAfter);
+    }
 
-    renderCodeNotFound($user_code);
+    renderReceiveForm(404, $user_code, 'missing-clip');
 }
 
 renderRouteError(404);
