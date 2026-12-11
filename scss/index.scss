@@ -5,42 +5,6 @@
 @import "mobile";
 @import "fileModal";
 
-span.input-wrapper {
-  position: relative;
-  display: flex;
-
-  select {
-    position: absolute;
-    z-index: 1;
-    top: calc(100% + 0.75rem);
-    right: 0;
-    min-width: 10em;
-    padding: 0.4em 0.5em;
-    font: inherit;
-    border: 1px solid var(--field-line);
-    border-radius: 8px;
-    background: var(--card-bg);
-    color: var(--card-text);
-  }
-
-  .history-button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--card-muted);
-    cursor: pointer;
-  }
-}
-
-.hidden {
-  visibility: hidden;
-}
-
 // Desktop: the submit button sits inside the field. Phone: it drops below.
 .clip-form {
   display: grid;
@@ -73,6 +37,57 @@ span.input-wrapper {
       margin-right: 0;
     }
   }
+}
+
+.recent-clips {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-line);
+
+  h2 {
+    margin: 0 10px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--card-muted);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.card .recent-clip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--card-text);
+  text-decoration: none;
+  transition: background-color 180ms ease;
+
+  &:hover {
+    background-color: var(--soft);
+  }
+
+  svg {
+    flex: none;
+    color: var(--card-muted);
+  }
+}
+
+.recent-clip-code {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.recent-clip-time {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--card-muted);
 }
 
 .modal img {

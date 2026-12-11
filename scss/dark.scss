@@ -72,16 +72,6 @@ body.dragover {
   background: #3b3b3b !important;
 }
 
-span.input-wrapper {
-  --history-background: #202020;
-  --history-text: #e4e4e4;
-  color: #353535 !important;
-
-  &:focus-within {
-    color: $darkBG !important;
-  }
-}
-
 /* Admin bar */
 body,
 section aside {

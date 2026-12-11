@@ -31,20 +31,22 @@
                 <div class="field">
                     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
                     <input type="text" inputmode="url" autocomplete="off" name="input" placeholder="https://youtu.be/dQw4w9WgXcQ" id="search-input" maxlength="2048" required autofocus />
-                    <span class="input-wrapper">
-                        <button type="button" id="recentClipsButton" class="history-button hidden" aria-label="Recent clips" aria-expanded="false" aria-controls="recentClips">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                                <path d="M11.998 2.5A9.503 9.503 0 003.378 8H5.75a.75.75 0 010 1.5H2a1 1 0 01-1-1V4.75a.75.75 0 011.5 0v1.697A10.997 10.997 0 0111.998 1C18.074 1 23 5.925 23 12s-4.926 11-11.002 11C6.014 23 1.146 18.223 1 12.275a.75.75 0 011.5-.037 9.5 9.5 0 009.498 9.262c5.248 0 9.502-4.253 9.502-9.5s-4.254-9.5-9.502-9.5z"></path>
-                                <path d="M12.5 7.25a.75.75 0 00-1.5 0v5.5c0 .27.144.518.378.651l3.5 2a.75.75 0 00.744-1.302L12.5 12.315V7.25z"></path>
-                            </svg>
-                        </button>
-                        <select id="recentClips" class="hidden history-select" aria-label="Choose a recent clip">
-                            <option value="" selected disabled>Choose a clip</option>
-                        </select>
-                    </span>
                 </div>
                 <button type="submit" class="button button--primary">Create clip</button>
             </form>
+            <section class="recent-clips" id="recentClips" aria-labelledby="recentClipsTitle" hidden>
+                <h2 id="recentClipsTitle">Recent clips</h2>
+                <ul id="recentClipsList"></ul>
+                <template id="recentClipTemplate">
+                    <li>
+                        <a class="recent-clip">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4 M3.5 3.8v4.6h4.6 M12 7.5V12l3 2"></path></svg>
+                            <span class="recent-clip-code mono"></span>
+                            <span class="recent-clip-time"></span>
+                        </a>
+                    </li>
+                </template>
+            </section>
         </div>
         <dialog id="modal">
             <progress id="progressBar" value="0" max="100"></progress>

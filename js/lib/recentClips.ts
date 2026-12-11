@@ -106,3 +106,11 @@ export const rememberClip = (clipCode: string) => {
     // History is optional when session storage is unavailable.
   }
 };
+
+const HOUR_MS = 60 * 60 * 1000;
+
+export const formatTimeLeft = (expiresAt: number, now = Date.now()) => {
+  const remaining = Math.max(expiresAt - now, 0);
+  if (remaining >= HOUR_MS) return `${Math.floor(remaining / HOUR_MS)} h left`;
+  return `${Math.max(Math.ceil(remaining / 60_000), 1)} min left`;
+};
