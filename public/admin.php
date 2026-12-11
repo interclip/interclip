@@ -91,6 +91,9 @@ $statRow = function (string $label, string $value, string $extra = ''): string {
             </div>
             <div class="page-actions">
                 <a class="button button--primary" href="<?php echo ROOT ?>/">Clip a link</a>
+                <?php if (($_ENV['AUTH_TYPE'] ?? 'account') === 'account') : ?>
+                    <button type="submit" form="logout-form" class="button">Log out</button>
+                <?php endif; ?>
             </div>
         </main>
     <?php elseif ($isStaff) : ?>
@@ -152,6 +155,9 @@ $statRow = function (string $label, string $value, string $extra = ''): string {
             </div>
             <div class="page-actions">
                 <a class="button button--primary" href="<?php echo ROOT ?>/">Clip a link</a>
+                <?php if (($_ENV['AUTH_TYPE'] ?? 'account') === 'account') : ?>
+                    <button type="submit" form="logout-form" class="button">Log out</button>
+                <?php endif; ?>
             </div>
         </main>
     <?php endif; ?>

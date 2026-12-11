@@ -35,3 +35,16 @@ it('offers the actions each message page needs', function () {
         ->and($errorPage)->toContain('value="<?php echo escapeHtml(store()) ?>"')
         ->and($errorPage)->toContain('href="<?php echo ROOT ?>/login">Try again</a>');
 });
+
+it('keeps Log out visible instead of revealing it on hover', function () {
+    expect(projectFile('includes/components/html/adminbar.php'))->not()->toContain('subitem')
+        ->and(projectFile('scss/_adminbar.scss'))->not()->toContain('.subitem')
+        ->and(projectFile('js/menu.ts'))->not()->toContain('logoutButton');
+});
+
+it('lets accounts without admin access log out', function () {
+    $admin = projectFile('public/admin.php');
+    $noAccess = substr($admin, strpos($admin, '<h1>No access</h1>'));
+
+    expect($noAccess)->toContain('form="logout-form"');
+});

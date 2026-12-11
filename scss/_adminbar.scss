@@ -38,13 +38,20 @@
   margin-left: auto;
 }
 
-.subitem {
-  display: none;
-}
+.adminbar-logout {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 4px;
+  background: none;
+  color: white;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
 
-#user-greet:hover .subitem,
-#adminbar:focus {
-  display: inline-block;
+  &:hover {
+    background: rgb(255 255 255 / 15%);
+  }
 }
 
 // Admin bar details that only fit on wide screens.
