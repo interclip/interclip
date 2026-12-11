@@ -205,6 +205,28 @@ function getClipRedis(string $code, ?int $now = null): ?string
 }
 
 /**
+ * A cached clip's link and expiry (Unix microseconds), or null if the payload
+ * is malformed, expired at $now or not a valid clip link.
+ *
+ * @return array{url: string, expiresAt: int}|null
+ */
+function clipFromRedisPayload(mixed $payload, int $now): ?array
+{
+    if (
+        !is_array($payload)
+        || !isset($payload['url'], $payload['expires'])
+        || !is_string($payload['url'])
+        || !is_int($payload['expires'])
+        || $payload['expires'] <= $now
+        || normalizeClipUrl($payload['url']) === null
+    ) {
+        return null;
+    }
+
+    return ['url' => $payload['url'], 'expiresAt' => $payload['expires']];
+}
+
+/**
  * Return only unexpired, valid clip records from the clip namespace, with the
  * expiry in Unix microseconds.
  *
@@ -228,20 +250,12 @@ function getClipRecordRedis(string $code, ?int $now = null): ?array
         $payload = json_decode((string) $cached, true, 8, JSON_THROW_ON_ERROR);
         $now ??= dateTimeUnixMicroseconds(new DateTimeImmutable('now', new DateTimeZone('UTC')));
 
-        if (
-            !is_array($payload)
-            || !isset($payload['url'], $payload['expires'])
-            || !is_string($payload['url'])
-            || !is_int($payload['expires'])
-            || $payload['expires'] <= $now
-            || normalizeClipUrl($payload['url']) === null
-        ) {
+        $clip = clipFromRedisPayload($payload, $now);
+        if ($clip === null) {
             deleteRedisKey($key);
-
-            return null;
         }
 
-        return ['url' => $payload['url'], 'expiresAt' => $payload['expires']];
+        return $clip;
     } catch (Throwable $exception) {
         deleteRedisKey($key);
 

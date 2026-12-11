@@ -261,3 +261,20 @@ it('looks up a clip with its expiry, and its destination alone for short links',
             ->and(lookupClipUrl('ab1xz'))->toBe('https://example.com/a');
     });
 });
+
+it('turns a cached clip payload into its link and expiry', function () {
+    expect(\clipFromRedisPayload(['url' => 'https://example.com', 'expires' => 2_000], 1_000))
+        ->toBe(['url' => 'https://example.com', 'expiresAt' => 2_000]);
+});
+
+it('rejects cached clip payloads it cannot trust', function (mixed $payload) {
+    expect(\clipFromRedisPayload($payload, 1_000))->toBeNull();
+})->with([
+    'not an object' => ['https://example.com'],
+    'no url' => [['expires' => 2_000]],
+    'no expiry' => [['url' => 'https://example.com']],
+    'url not text' => [['url' => 5, 'expires' => 2_000]],
+    'expiry not a number' => [['url' => 'https://example.com', 'expires' => '2000']],
+    'expired' => [['url' => 'https://example.com', 'expires' => 1_000]],
+    'invalid url' => [['url' => '/relative', 'expires' => 2_000]],
+]);
