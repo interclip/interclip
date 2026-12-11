@@ -29,6 +29,9 @@
 .code-input {
   width: 320px;
   margin: 0 auto;
+  // The input is wider than the boxes; clip the caret that would otherwise
+  // sit past the fifth box once the code is complete.
+  overflow: clip;
 
   input {
     box-sizing: border-box;
