@@ -324,7 +324,7 @@ dialog :is(a, button, textarea, summary):focus-visible {
     color: var(--on-page-secondary);
   }
 
-  .button--primary {
+  .button.button--primary {
     border-color: transparent;
     background: var(--page-primary);
     color: var(--on-page-primary);
