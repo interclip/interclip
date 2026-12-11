@@ -243,6 +243,24 @@ function prefilledClipInput(array $query): string
     return is_string($link) ? substr(trim($link), 0, 2048) : '';
 }
 
+/**
+ * How long a clip has left, for its result page. Times are Unix microseconds.
+ */
+function clipExpiryText(?int $expiresAt, int $now): string
+{
+    if ($expiresAt === null) {
+        return 'Does not expire';
+    }
+
+    $minutes = max(1, (int) round(($expiresAt - $now) / 60_000_000));
+    if ($minutes < 60) {
+        return 'Expires in ' . $minutes . ($minutes === 1 ? ' minute' : ' minutes');
+    }
+
+    $hours = (int) round(($expiresAt - $now) / 3_600_000_000);
+    return 'Expires in ' . $hours . ($hours === 1 ? ' hour' : ' hours');
+}
+
 /** The message shown under the link field when creating a clip fails (HTML). */
 function clipFormError(string $reason, int $retryAfter = 0): string
 {
