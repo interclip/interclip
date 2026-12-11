@@ -36,44 +36,12 @@
   color-scheme: dark;
 }
 
-body,
-html,
-.full-screen {
-  background: $darkBG !important;
-  color: $darkText !important;
-}
-
-img {
-  filter: grayscale(20%) !important;
-}
-
-#percentage-bar {
-  background: #373737 !important;
-  color: white !important;
-}
-
 .alert {
   --alert-background: #202020;
   --alert-text: #e4e4e4;
   --alert-muted: #c5c5c5;
   --alert-accent: #56a0fa;
   --alert-error: #ff9a96;
-}
-
-/* Admin bar */
-body,
-section aside {
-  background: #2a2a2e;
-  color: #fff;
-}
-
-section aside {
-  border: none;
-  box-shadow: none;
-
-  &:hover {
-    box-shadow: none;
-  }
 }
 
 @include code-input-boxes("%236b6b6b", html);
