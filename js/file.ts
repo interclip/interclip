@@ -80,6 +80,16 @@ for (const button of modal.querySelectorAll("[data-upload-start]")) {
     if (selectedFile) uploadFile(selectedFile);
   });
 }
+// Only the Cancel upload button stops an upload: Esc does not, and leaving
+// the page asks first.
+const uploading = () => modal.open && modal.dataset.state === "uploading";
+modal.addEventListener("cancel", (event) => {
+  if (uploading()) event.preventDefault();
+});
+window.addEventListener("beforeunload", (event) => {
+  if (uploading()) event.preventDefault();
+});
+
 modal
   .querySelector("[data-upload-close]")
   ?.addEventListener("click", () => modal.close());
