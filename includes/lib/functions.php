@@ -130,3 +130,33 @@ function getOSInformation()
 
     return array_combine($listIds, $listVal);
 }
+
+/**
+ * Returns the menu page key that should be marked as current for a request path.
+ */
+function currentMenuPage(string $requestUri, string $root): ?string
+{
+    $path = parse_url($requestUri, PHP_URL_PATH);
+    if (!is_string($path)) {
+        return null;
+    }
+
+    if ($root !== '') {
+        if ($path !== $root && !str_starts_with($path, $root . '/')) {
+            return null;
+        }
+        $path = substr($path, strlen($root));
+    }
+
+    $routes = [
+        '' => 'clip',
+        'set' => 'clip',
+        'file' => 'file',
+        'receive' => 'receive',
+        'get' => 'receive',
+        'about' => 'about',
+        'admin' => 'admin',
+    ];
+
+    return $routes[trim($path, '/')] ?? null;
+}
