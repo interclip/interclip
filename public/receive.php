@@ -43,7 +43,6 @@
                         </div>
                     </div>
                 </form>
-                <script data-cfasync="false" type="text/javascript" src="<?php echo ROOT ?>/out/receive.js"></script>
             </div>
         </div>
     </main>

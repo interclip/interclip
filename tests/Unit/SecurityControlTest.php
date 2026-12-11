@@ -205,6 +205,12 @@ it('keeps storage credentials out of the browser and pins the upload host in CSP
         ->and($menu)->not()->toContain('FILES_ACCESS_KEY_ID');
 });
 
+it('keeps the receive page free of JavaScript', function () {
+    $receivePage = file_get_contents(dirname(__DIR__, 2) . '/public/receive.php');
+
+    expect($receivePage)->not()->toMatch('/<script\\b/i');
+});
+
 it('keeps application scripts out of Cloudflare Rocket Loader', function () {
     $scriptFiles = [
         'includes/menu.php',
@@ -213,7 +219,6 @@ it('keeps application scripts out of Cloudflare Rocket Loader', function () {
         'public/core/set.php',
         'public/file.php',
         'public/index.php',
-        'public/receive.php',
     ];
 
     foreach ($scriptFiles as $scriptFile) {
