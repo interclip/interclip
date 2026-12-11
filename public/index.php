@@ -16,20 +16,6 @@
     <a class="skip-link" href="#maincontent">Skip to main</a>
     <?php
 
-    /**
-     * Returns a boolean value indicating whether the user is using mobile (according to their user agent)
-     *
-     * @return bool
-     */
-    function isMobile()
-    {
-        if (!empty($_SERVER["HTTP_USER_AGENT"])) {
-            return preg_match("/(android|avantgo|blackberry|bolt|boost|cricket|docomo|fone|hiptop|mini|mobi|palm|phone|pie|tablet|up\.browser|up\.link|webos|wos)/i", $_SERVER["HTTP_USER_AGENT"]);
-        } else {
-            return false;
-        }
-    }
-
     require_once "includes/anti-csrf.php";
     store();
     include "includes/menu.php";
@@ -71,12 +57,8 @@
                 </span>
             </div>
         </dialog>
-        <div class="output"></div>
         </div>
     </main>
-    <script data-cfasync="false" nonce="<?php echo htmlspecialchars(cspNonce(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
-        const isMobile = <?php echo json_encode((bool) isMobile()) ?>;
-    </script>
     <script data-cfasync="false" src="<?php echo ROOT ?>/out/index.js?v=<?php echo filemtime(ROOT_DIR . '/out/index.js'); ?>" defer> </script>
 </body>
 
