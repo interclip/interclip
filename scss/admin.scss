@@ -1,42 +1,69 @@
-@import "globals";
-
-:root {
-  --border-radius: 5px;
-  --color-bg: #fff;
-  --color-secondary: #920de9;
+// The admin dashboard (public/admin.php).
+.admin-page {
+  justify-content: flex-start;
 }
 
-section {
-  section {
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--page-primary);
+  color: var(--on-page-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 960px;
+}
+
+.admin-card {
+  max-width: none;
+  padding: 20px;
+  text-align: left;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+}
+
+.admin-stats {
+  margin: 0;
+
+  div {
     display: flex;
-    flex-wrap: wrap;
-    flex-direction: row;
-    align-content: center;
-    justify-content: center;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0;
+    border-top: 1px solid var(--card-line);
+
+    &:first-child {
+      border-top: 0;
+    }
   }
 
-  & > h1,
-  & > p {
-    text-align: center;
+  dt {
+    flex: none;
+    font-size: 14px;
+    color: var(--card-muted);
   }
 
-  aside {
-    background: white;
-    color: black;
-    width: 285px;
-    margin: 1rem;
-    padding: 1.25rem;
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
-}
-
-sup {
-  background-color: var(--color-secondary);
-  border-radius: var(--border-radius);
-  color: var(--color-bg);
-  font-size: xx-small;
-  font-weight: bold;
-  margin: 0.2rem;
-  padding: 0.2rem 0.3rem;
-  position: relative;
-  top: -2px;
 }
