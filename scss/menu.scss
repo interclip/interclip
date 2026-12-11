@@ -67,14 +67,19 @@
     padding: 0 11px;
   }
 
-  // Five links and the gear (with Admin) still fit a 320px screen.
+  // Five links and the gear (with Admin) still fit 360px and 320px screens.
+  @media (max-width: 400px) {
+    padding: 0 9px;
+  }
+
   @media (max-width: 359px) {
-    padding: 0 7px;
+    padding: 0 6px;
   }
 }
 
 .nav-home,
 .nav-settings {
+  flex: none;
   justify-content: center;
   width: 44px;
   height: 44px;
