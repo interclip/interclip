@@ -15,23 +15,28 @@ function setup(saved: string | null = null, blocked = false) {
     removeItem: vi.fn(),
   };
   vi.stubGlobal("localStorage", storage);
-  const select = Object.assign(new EventTarget(), { value: "system" });
+  const radios = ["dark", "light", "system"].map((value) =>
+    Object.assign(new EventTarget(), { value, checked: false }),
+  );
+  const checked = () => radios.find((radio) => radio.checked)?.value;
   const stylesheet = { media: "(prefers-color-scheme: dark)" };
   const controller = createThemeController(
-    select as HTMLSelectElement,
+    radios as unknown as HTMLInputElement[],
     stylesheet as HTMLLinkElement,
   );
   function choose(value: string) {
-    select.value = value;
-    select.dispatchEvent(new Event("change"));
+    for (const radio of radios) radio.checked = radio.value === value;
+    radios
+      .find((radio) => radio.value === value)!
+      .dispatchEvent(new Event("change"));
   }
-  return { select, stylesheet, storage, controller, choose };
+  return { checked, stylesheet, storage, controller, choose };
 }
 
 test.each(["dark", "light"])("restores existing %s preferences", (theme) => {
-  const { select, stylesheet, storage } = setup(theme);
+  const { checked, stylesheet, storage } = setup(theme);
   expect(storage.getItem).toHaveBeenCalledWith("dark-mode-toggle");
-  expect(select.value).toBe(theme);
+  expect(checked()).toBe(theme);
   expect(stylesheet.media).toBe(theme === "dark" ? "all" : "not all");
 });
 
@@ -49,8 +54,8 @@ test("switches and persists explicit themes, then returns to native system track
 });
 
 test("invalid preferences fall back to system", () => {
-  const { select, stylesheet } = setup("invalid");
-  expect(select.value).toBe("system");
+  const { checked, stylesheet } = setup("invalid");
+  expect(checked()).toBe("system");
   expect(stylesheet.media).toBe("(prefers-color-scheme: dark)");
 });
 
@@ -60,9 +65,9 @@ test("storage restrictions do not prevent switching themes", () => {
   expect(stylesheet.media).toBe("all");
 });
 
-test("clearing local data resets both the dropdown and stylesheet", () => {
-  const { select, stylesheet, controller } = setup("dark");
+test("clearing local data resets both the choice and stylesheet", () => {
+  const { checked, stylesheet, controller } = setup("dark");
   controller.reset();
-  expect(select.value).toBe("system");
+  expect(checked()).toBe("system");
   expect(stylesheet.media).toBe("(prefers-color-scheme: dark)");
 });

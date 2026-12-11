@@ -34,9 +34,6 @@
 
 body,
 html,
-.select,
-.select::after,
-.slct,
 .full-screen {
   background: $darkBG !important;
   color: $darkText !important;
@@ -50,8 +47,6 @@ img {
   background: #111 !important;
 }
 
-.modal-content,
-.modal-content > p,
 #percentage-bar {
   background: #373737 !important;
   color: white !important;
@@ -63,14 +58,6 @@ img {
   --alert-muted: #c5c5c5;
   --alert-accent: #56a0fa;
   --alert-error: #ff9a96;
-}
-
-.select::after {
-  background: #333 !important;
-}
-
-.closeBtn:hover {
-  color: white !important;
 }
 
 body.dragover {
@@ -90,17 +77,6 @@ section aside {
 
   &:hover {
     box-shadow: none;
-  }
-}
-
-#settingsModal {
-  border-color: #333;
-  background: #202020;
-
-  > .modal-content,
-  > .modal-content > p {
-    background: #202020 !important;
-    color: $darkText !important;
   }
 }
 

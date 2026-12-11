@@ -1,36 +1,43 @@
+<?php
 
-<dialog id="settingsModal" aria-labelledby="settingsTitle" closedby="any">
+/**
+ * The settings dialog, opened by the gear in the menu (js-only). js/menu.ts
+ * wires the theme radios and fills the removal question.
+ */
 
-  <!-- Modal content -->
-  <div class="modal-content">
-    <form method="dialog">
-      <button type="submit" class="closeBtn no-styles" aria-label="Close settings">&times;</button>
-    </form>
-    <h2 id="settingsTitle">Settings</h2>
-    <p>Here you can change some of Interclip's settings.</p>
-    <noscript>
-      <p>Enable JavaScript to change settings or clear local data. But don’t fret: with JavaScript disabled, Interclip won’t save settings or recent clips in this browser. Your theme follows your browser or system preference.</p>
-    </noscript>
-    <fieldset id="settingsControls" disabled>
-      <h3>Color scheme</h3>
-      <div class="select">
-        <select name="slct" id="slct" class="slct">
-          <option value="dark">Dark 🌑</option>
-          <option value="light">Light ☀️</option>
-          <option id="systemOption" value="system" selected>System</option>
-        </select>
-      </div>
-      <h3>Danger zone</h3>
-      <p>Clear all local data, including settings and recently made clips. Note that this does not delete any actual clips on the server, just their local cache.</p>
-      <button class="btn-remove" id="removeData">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-        </svg>
-        <span>
-          Remove all data
-        </span>
-      </button>
-    </fieldset>
-  </div>
-
+?>
+<dialog id="settingsModal" class="card settings-dialog" aria-labelledby="settingsTitle" closedby="any">
+    <div class="settings-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <form method="dialog">
+            <button type="submit" class="settings-close" aria-label="Close settings">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+        </form>
+    </div>
+    <div class="settings-group">
+        <span class="settings-label" id="themeLabel">Color scheme</span>
+        <div class="seg" role="radiogroup" aria-labelledby="themeLabel">
+            <input type="radio" name="theme" id="theme-dark" value="dark">
+            <label for="theme-dark">Dark</label>
+            <input type="radio" name="theme" id="theme-light" value="light">
+            <label for="theme-light">Light</label>
+            <input type="radio" name="theme" id="theme-system" value="system" checked>
+            <label for="theme-system">System</label>
+        </div>
+    </div>
+    <div class="settings-group settings-danger">
+        <span class="settings-label">Danger zone</span>
+        <p>Clears settings and recent clips stored in this browser. Clips on the server are not deleted.</p>
+        <details class="confirm" id="removeConfirm">
+            <summary class="button button--danger">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5"></path></svg>
+                Remove all data
+            </summary>
+            <div class="confirm-body">
+                <span id="removePrompt">Remove your recent clips and settings?</span>
+                <button type="button" class="button confirm-yes" id="removeData">Yes, remove</button>
+            </div>
+        </details>
+    </div>
 </dialog>

@@ -1,5 +1,9 @@
 import { alertUser } from "./ui-helpers";
 import { createThemeController } from "./lib/theme";
+import {
+  getRecentlyMadeClipEntries,
+  removeDataPrompt,
+} from "./lib/recentClips";
 
 // Get the modal
 const settingsModal = document.getElementById(
@@ -12,25 +16,14 @@ const btn = document.getElementById("triggerModal")!;
 // The delete data button
 const removeBtn = document.getElementById("removeData")!;
 
-// Get the toggle checkbox
-const colorSchemePreference = document.getElementById(
-  "slct",
-) as HTMLSelectElement;
+const removeConfirm = document.getElementById(
+  "removeConfirm",
+) as HTMLDetailsElement;
 
 const theme = createThemeController(
-  colorSchemePreference,
+  settingsModal.querySelectorAll<HTMLInputElement>("input[name=theme]"),
   document.getElementById("darkTheme") as HTMLLinkElement,
 );
-
-// Get the system value
-const systemOpt = document.getElementById("systemOption") as HTMLInputElement;
-
-const userAgent = navigator.userAgent.toLowerCase();
-
-const isTablet =
-  /(ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk|(puffin(?!.*(IP|AP|WP))))/.test(
-    userAgent,
-  );
 
 declare global {
   const isAdmin: boolean;
@@ -48,11 +41,6 @@ if (isAdmin) {
 
   adminBar.style.display = localStorage.getItem("adminBarVisible") || "flex";
 }
-
-const isPhone = !isTablet
-  ? "ontouchstart" in document.documentElement &&
-    /mobi/i.test(navigator.userAgent)
-  : false;
 
 function showPaintTimings() {
   if (!isAdmin) {
@@ -100,9 +88,16 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
 
 /* Initialization */
 
-systemOpt.innerText = systemOpt.innerText += ` ${
-  isTablet ? "📱" : isPhone ? "📱" : "💻"
-}`;
+// Count the clips only when asked, so the number is current.
+removeConfirm.addEventListener("toggle", () => {
+  if (!removeConfirm.open) return;
+  document.getElementById("removePrompt")!.textContent = removeDataPrompt(
+    getRecentlyMadeClipEntries().length,
+  );
+});
+settingsModal.addEventListener("close", () => {
+  removeConfirm.open = false;
+});
 
 if (!window["shownConsoleNotice"]) {
   console.log(
@@ -182,9 +177,6 @@ removeBtn.onclick = () => {
     toast: true,
   });
 };
-
-(document.getElementById("settingsControls") as HTMLFieldSetElement).disabled =
-  false;
 
 window.addEventListener("load", () => {
   showPaintTimings();

@@ -3,6 +3,7 @@ import {
   formatTimeLeft,
   getRecentlyMadeClipEntries,
   rememberClip,
+  removeDataPrompt,
 } from "../../js/lib/recentClips";
 
 const HOUR = 60 * 60 * 1000;
@@ -51,4 +52,10 @@ test("keeps clips saved before labels existed", () => {
   );
   expect(getRecentlyMadeClipEntries()).toMatchObject([{ code: "Bd93m" }]);
   vi.unstubAllGlobals();
+});
+
+test("asks before removing local data, counting recent clips", () => {
+  expect(removeDataPrompt(0)).toBe("Remove your settings?");
+  expect(removeDataPrompt(1)).toBe("Remove 1 recent clip and your settings?");
+  expect(removeDataPrompt(2)).toBe("Remove 2 recent clips and your settings?");
 });

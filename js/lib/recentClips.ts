@@ -120,3 +120,9 @@ export const formatTimeLeft = (expiresAt: number, now = Date.now()) => {
   if (remaining >= HOUR_MS) return `${Math.floor(remaining / HOUR_MS)} h left`;
   return `${Math.max(Math.ceil(remaining / 60_000), 1)} min left`;
 };
+
+/** The question shown before "Remove all data" in the settings dialog. */
+export const removeDataPrompt = (clipCount: number) =>
+  clipCount === 0
+    ? "Remove your settings?"
+    : `Remove ${clipCount} recent ${clipCount === 1 ? "clip" : "clips"} and your settings?`;
