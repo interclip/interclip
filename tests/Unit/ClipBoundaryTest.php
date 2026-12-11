@@ -22,7 +22,8 @@ it('does not treat arbitrary cache keys as clip codes', function () {
     try {
         $GLOBALS['redisAvailable'] = false;
 
-        expect(lookupClipUrl('contributors'))->toBeNull();
+        expect(lookupClipUrl('contributors'))->toBeNull()
+            ->and(lookupClip('contributors'))->toBeNull();
     } finally {
         $GLOBALS['redisAvailable'] = $previousAvailability;
     }

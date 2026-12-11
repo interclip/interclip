@@ -10,6 +10,17 @@ include_once __DIR__ . '/../lib/security.php';
  */
 function lookupClipUrl(string $code): ?string
 {
+    return lookupClip($code)['url'] ?? null;
+}
+
+/**
+ * Resolve an unexpired clip from Redis or MySQL, with its expiry in Unix
+ * microseconds (null for old clips that never expire).
+ *
+ * @return array{url: string, expiresAt: int|null}|null
+ */
+function lookupClip(string $code): ?array
+{
     $lookupCode = normalizeClipCode($code);
     if ($lookupCode === null) {
         return null;
@@ -19,9 +30,9 @@ function lookupClipUrl(string $code): ?string
     // before checking either the clip cache or database.
     enforceClipLookupRateLimit();
 
-    $cachedUrl = getClipRedis($lookupCode);
-    if ($cachedUrl !== null) {
-        return $cachedUrl;
+    $cached = getClipRecordRedis($lookupCode);
+    if ($cached !== null) {
+        return $cached;
     }
 
     $clipConnection = null;
@@ -65,7 +76,7 @@ function lookupClipUrl(string $code): ?string
             storeClipRedis($lookupCode, $normalizedUrl, $expiresAt);
         }
 
-        return $normalizedUrl;
+        return ['url' => $normalizedUrl, 'expiresAt' => $expiresAt];
     } catch (Throwable $exception) {
         error_log('Clip lookup failed: ' . $exception->getMessage());
 

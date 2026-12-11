@@ -197,9 +197,20 @@ function storeClipRedis(string $code, string $url, int $expiresAt, ?int $now = n
 }
 
 /**
- * Return only unexpired, valid clip records from the clip namespace.
+ * Return only unexpired, valid clip destinations from the clip namespace.
  */
 function getClipRedis(string $code, ?int $now = null): ?string
+{
+    return getClipRecordRedis($code, $now)['url'] ?? null;
+}
+
+/**
+ * Return only unexpired, valid clip records from the clip namespace, with the
+ * expiry in Unix microseconds.
+ *
+ * @return array{url: string, expiresAt: int}|null
+ */
+function getClipRecordRedis(string $code, ?int $now = null): ?array
 {
     $normalizedCode = normalizeClipCode($code);
     if ($normalizedCode === null || !redisIsAvailable()) {
@@ -230,7 +241,7 @@ function getClipRedis(string $code, ?int $now = null): ?string
             return null;
         }
 
-        return $payload['url'];
+        return ['url' => $payload['url'], 'expiresAt' => $payload['expires']];
     } catch (Throwable $exception) {
         deleteRedisKey($key);
 

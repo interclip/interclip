@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 require_once dirname(__DIR__, 2) . '/includes/components/redis.php';
 require_once dirname(__DIR__, 2) . '/includes/components/rate.php';
+require_once dirname(__DIR__, 2) . '/includes/components/get.php';
 
 final class FakeRedisClient
 {
@@ -235,5 +236,28 @@ it('does not expose Redis rate-limit exceptions in the response', function () {
                 unset($_ENV['RATE_LIMIT_FAIL_CLOSED']);
             }
         }
+    });
+});
+
+it('returns a cached clip with its expiry for the result page', function () {
+    withFakeRedis(function (FakeRedisClient $redis) {
+        $now = 1_700_000_000_123_456;
+        $expires = $now + 3_600_000_000;
+
+        storeClipRedis('Ab1xZ', 'https://example.com/a', $expires, $now);
+
+        expect(getClipRecordRedis('AB1XZ', $now))->toBe(['url' => 'https://example.com/a', 'expiresAt' => $expires])
+            ->and(getClipRecordRedis('zzzz9', $now))->toBeNull()
+            ->and(getClipRecordRedis('AB1XZ', $expires))->toBeNull();
+    });
+});
+
+it('looks up a clip with its expiry, and its destination alone for short links', function () {
+    withFakeRedis(function (FakeRedisClient $redis) {
+        $expires = dateTimeUnixMicroseconds(new \DateTimeImmutable('+1 hour', new \DateTimeZone('UTC')));
+        storeClipRedis('Ab1xZ', 'https://example.com/a', $expires);
+
+        expect(lookupClip('ab1xz'))->toBe(['url' => 'https://example.com/a', 'expiresAt' => $expires])
+            ->and(lookupClipUrl('ab1xz'))->toBe('https://example.com/a');
     });
 });
