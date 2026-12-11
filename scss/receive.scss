@@ -48,6 +48,13 @@
     &:focus {
       outline: none;
     }
+
+    // A highlight would span the letter-spacing and run across the boxes,
+    // so selected characters are tinted instead.
+    &::selection {
+      background: transparent;
+      color: var(--accent);
+    }
   }
 
   @media (max-width: 480px) {
