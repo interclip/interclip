@@ -32,6 +32,17 @@ it('checks CSRF before creating a browser-submitted clip', function () {
         ->and($failureExit)->toBeLessThan(strpos($controller, '<!DOCTYPE html>'));
 });
 
+it('checks CSRF before looking up a browser-submitted code', function () {
+    $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/get.php');
+    $check = strpos($controller, "if (!validateCsrfToken(csrfTokenFromRequest())) {\n  // The form is shown again with a fresh token and the code kept.\n  \$lookupError = 'expired';");
+    $lookup = strpos($controller, 'lookupClipUrl($user_code)');
+
+    expect($check)->toBeInt()
+        ->and($lookup)->toBeInt()
+        ->and($check)->toBeLessThan($lookup)
+        ->and(substr_count($controller, 'lookupClipUrl('))->toBe(1);
+});
+
 it('sets browser clip error statuses before rendering output', function () {
     foreach (['set.php', 'get.php'] as $controllerName) {
         $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/' . $controllerName);

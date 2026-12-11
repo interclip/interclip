@@ -213,6 +213,22 @@ function withDefaultScheme(string $input): string
     return preg_match($host, $input) === 1 ? 'https://' . $input : $input;
 }
 
+/**
+ * The message under the receive field for a failed lookup, as HTML. Empty when
+ * nothing went wrong.
+ */
+function receiveFormError(string $reason, string $code): string
+{
+    return match ($reason) {
+        'missing' => 'Enter the 5-character code.',
+        'invalid' => 'Codes are 5 letters or digits.',
+        'missing-clip' => 'No clip found for <b class="mono">' . escapeHtml($code)
+            . '</b>. Check the characters. Codes expire after 48 hours.',
+        'expired' => 'This page was open for a while, so nothing was looked up. Press <b>Retrieve</b> again.',
+        default => '',
+    };
+}
+
 /** The message shown under the link field when creating a clip fails (HTML). */
 function clipFormError(string $reason, int $retryAfter = 0): string
 {

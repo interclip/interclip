@@ -6,12 +6,14 @@ include_once 'includes/lib/functions.php';
 include_once 'includes/lib/upload.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
-validate();
-
 $user_code = isset($_POST['user']) && is_string($_POST['user']) ? clipCodeFromInput($_POST['user']) : '';
 $lookupError = '';
 $url = null;
-if ($user_code === '') {
+if (!validateCsrfToken(csrfTokenFromRequest())) {
+  // The form is shown again with a fresh token and the code kept.
+  $lookupError = 'expired';
+  http_response_code(403);
+} elseif ($user_code === '') {
   $lookupError = 'missing';
   http_response_code(400);
 } elseif (!isValidClipCode($user_code)) {
@@ -27,13 +29,7 @@ if ($user_code === '') {
 }
 
 $receiveCode = $user_code;
-$receiveError = match ($lookupError) {
-  'missing' => 'Enter the 5-character code.',
-  'invalid' => 'Codes are 5 letters or digits.',
-  'missing-clip' => 'No clip found for <b class="mono">' . escapeHtml($user_code)
-    . '</b>. Check the characters. Codes expire after 48 hours.',
-  default => '',
-};
+$receiveError = receiveFormError($lookupError, $user_code);
 $clip = $url !== null ? describeClipUrl($url) : null;
 
 // Text form clips are shown inline. Any storage problem falls back to the file card.
