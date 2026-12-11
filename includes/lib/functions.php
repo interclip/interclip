@@ -160,3 +160,25 @@ function currentMenuPage(string $requestUri, string $root): ?string
 
     return $routes[trim($path, '/')] ?? null;
 }
+
+/**
+ * How a retrieved clip is shown: its host and a short label without the
+ * http(s) scheme or trailing slash, or the decoded file name for uploads.
+ *
+ * @return array{kind: 'link'|'file', host: string, label: string}
+ */
+function describeClipUrl(string $url): array
+{
+    $host = (string) parse_url($url, PHP_URL_HOST);
+    $label = rtrim((string) preg_replace('#^https?://#i', '', $url), '/');
+
+    if ($host === 'files.interclip.app') {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $fileName = rawurldecode(basename($path));
+        if ($fileName !== '') {
+            return ['kind' => 'file', 'host' => $host, 'label' => $fileName];
+        }
+    }
+
+    return ['kind' => 'link', 'host' => $host, 'label' => $label];
+}
