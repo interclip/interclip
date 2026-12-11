@@ -1,7 +1,6 @@
 import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
 import { a11yClick, alertUser } from "./ui-helpers";
 import { formatBytes } from "./lib/utils";
-import { initTabs } from "./lib/tabs";
 import {
   catchall,
   object,
@@ -12,7 +11,7 @@ import {
 } from "zod/mini";
 
 const modal = document.getElementById("modal") as HTMLDialogElement;
-const dropzone = document.getElementById("dropzone") as HTMLDivElement | null;
+const dropzone = document.getElementById("dropzone");
 const storageProvider = document.getElementById(
   "provider",
 ) as HTMLSelectElement;
@@ -480,7 +479,3 @@ document.onpaste = (event) => {
 };
 
 updatePercentage();
-
-if (dropzone) {
-  initTabs();
-}

@@ -7,8 +7,7 @@
     ?>
     <title>Upload a file | Interclip</title>
 
-    <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/style.css">
-    <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/file.css">
+    <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/file.css?v=<?php echo filemtime(ROOT_DIR . '/css/file.css'); ?>">
 </head>
 
 <body>
@@ -18,82 +17,48 @@
     store();
     include("includes/menu.php");
     ?>
-    <main id="maincontent">
-        <?php
-        $fileUpload = filter_var($_ENV['FILE_UPLOAD_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        ?>
-
+    <?php
+    $fileUpload = filter_var($_ENV['FILE_UPLOAD_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    $uploadLimit = $user !== false ? '100 GB' : '1 GB';
+    $startWithText = ($_GET['type'] ?? '') === 'text';
+    ?>
+    <main id="maincontent" class="page rise">
+        <div class="page-intro">
+            <h1>Upload a file</h1>
+            <p>Any file type. Files are deleted after 5 days.</p>
+        </div>
         <?php if ($fileUpload) : ?>
-            <span id="content"> </span>
-            <div class="title">
-                <h1>Upload a file to Interclip</h1>
-                <p class="note">Upload any file type up to <?php echo $user !== false ? '100 GB' : '1 GB'; ?></p>
-                <div class="server-container" hidden>
-                    Upload to
-                    <select id="provider">
-                        <option value="ipfs" disabled>IPFS (out of service)</option>
-                        <option value="iclip" selected>Interclip Storage Server</option>
-                    </select>
-                </div>
-                <div class="container--tabs">
-                    <section class="row">
-                        <ul class="nav nav-tabs">
-                            <li class="active"><a title="Upload a file" href="#file">File</a></li>
-                            <li class=""><a title="Upload a text snippet" href="#text">Text</a></li>
-                        </ul>
-                        <div class="tab-content">
-                            <div id="file" class="tab-pane active">
-                                <div class="droppable-area" id="dropzone">
-                                    <button class="no-styles">Drag files here or click to upload</button>
-                                </div>
-                            </div>
-                            <div id="text" class="tab-pane">
-                                <span class="glyphicon glyphicon-fire glyphicon--home--feature two columns text-center"></span>
-                                <span class="col-md-10">
-                                    <form action="" id="gist">
-                                        <textarea class="mono" name="data" placeholder="Eggs, chocolate, milk" required></textarea>
-                                        <br />
-                                        <input type="submit" value="Create clip from text">
-                                    </form>
-                                </span>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-                <dialog id="modal">
-                    <progress id="progressBar" value="0" max="100"></progress>
-                    <span class="percentage-bar">
-                        0%
-                    </span>
-                    <span class="percentage-bar">
-                        0%
-                    </span>
-                    <br />
-                    <span id="file-progress">
-                        0 B / 0 B
-                    </span>
-                    <div>
-                        <span class="control-icon" title="Cancel upload" tabindex="0" id="cancel-upload">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </span>
+            <div class="card upload-card js-only">
+                <div class="upload-tabs">
+                    <div class="seg" role="radiogroup" aria-label="What to upload">
+                        <input type="radio" name="what" id="what-file" value="file"<?php echo $startWithText ? '' : ' checked' ?>>
+                        <label for="what-file">File</label>
+                        <input type="radio" name="what" id="what-text" value="text"<?php echo $startWithText ? ' checked' : '' ?>>
+                        <label for="what-text">Text</label>
                     </div>
-                </dialog>
+                    <div class="upload-panel upload-panel--file">
+                        <button type="button" class="dropzone" id="dropzone">
+                            <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4 M7 9l5-5 5 5 M4 16v4h16v-4"/></svg>
+                            <span class="dropzone-title">Drop a file here, or <span class="dropzone-browse">browse</span></span>
+                            <span class="dropzone-note">Up to <?php echo $uploadLimit ?>, one file at a time · Ctrl+V works too</span>
+                        </button>
+                    </div>
+                    <form class="upload-panel upload-panel--text" id="gist">
+                        <textarea class="mono" name="data" aria-label="Text snippet" placeholder="Eggs, chocolate, milk" required></textarea>
+                        <button type="submit" class="button button--primary button--large">Create clip from text</button>
+                    </form>
+                </div>
             </div>
-
-            <script data-cfasync="false" src="<?php echo ROOT ?>/out/file.js"></script>
+            <noscript>
+                <p class="page-note">Uploading needs JavaScript. You can still <a href="<?php echo ROOT ?>/">clip a link</a>.</p>
+            </noscript>
+            <?php include "includes/components/html/upload-dialog.php"; ?>
+            <script data-cfasync="false" src="<?php echo ROOT ?>/out/file.js?v=<?php echo filemtime(ROOT_DIR . '/out/file.js'); ?>"></script>
         <?php else : ?>
-            <span id="content"> </span>
-            <div class="title">
-                <h1>Upload a file to Interclip</h1>
-                <p class="note">
-                    Sorry, file uploads to Interclip are disabled at this time, we're working on a fix. See
-                    <a href="https://github.com/interclip/interclip/issues/59" target="_blank" rel="noreferrer nofollow">
-                        #59
-                    </a>
-                    on why
-                </p>
+            <div class="card upload-card upload-card--off">
+                <p>File uploads are paused while we work on a fix. See
+                    <a href="https://github.com/interclip/interclip/issues/59" target="_blank" rel="noreferrer nofollow">issue #59</a>
+                    for details.</p>
             </div>
         <?php endif; ?>
     </main>
