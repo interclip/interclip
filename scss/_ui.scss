@@ -311,6 +311,26 @@ dialog :is(a, button, textarea, summary):focus-visible {
   }
 }
 
+// A row of buttons under a page intro, such as on error pages.
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+
+  .button {
+    border-color: var(--page-secondary-line);
+    background: var(--page-secondary);
+    color: var(--on-page-secondary);
+  }
+
+  .button--primary {
+    border-color: transparent;
+    background: var(--page-primary);
+    color: var(--on-page-primary);
+  }
+}
+
 // An inline error under a form field.
 .form-error {
   display: flex;

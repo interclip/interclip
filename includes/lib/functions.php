@@ -208,3 +208,27 @@ function clipFormError(string $reason, int $retryAfter = 0): string
         default => 'Couldn’t save your link. It’s still in the box, so try again.',
     };
 }
+
+/**
+ * Title and one-line explanation for an error page.
+ *
+ * @return array{0: string, 1: string}
+ */
+function errorPageCopy(int $status): array
+{
+    [$title, $message] = match ($status) {
+        400 => ['Bad request', 'The request couldn’t be understood.'],
+        401 => ['Sign-in failed', 'That sign-in didn’t work.'],
+        403 => ['Access denied', 'You don’t have access to this page.'],
+        404 => ['Page not found', 'Nothing lives at this address.'],
+        405 => ['Method not allowed', 'This page can’t handle that kind of request.'],
+        408 => ['Request timed out', 'The server waited too long for the request.'],
+        414 => ['Address too long', 'The address is longer than the server accepts.'],
+        500 => ['Something went wrong', 'The server ran into an unexpected problem.'],
+        502 => ['Bad gateway', 'An upstream server sent an invalid response.'],
+        504 => ['Gateway timeout', 'An upstream server took too long to respond.'],
+        default => ['Something went wrong', 'An unexpected error occurred.'],
+    };
+
+    return [$title, "$message Error $status."];
+}

@@ -19,6 +19,12 @@
   --accent: #1169d0;
   --primary: #1169d0;
   --on-primary: #ffffff;
+  // Buttons placed straight on the page background rather than in a card.
+  --page-primary: #ffffff;
+  --on-page-primary: #1169d0;
+  --page-secondary: transparent;
+  --page-secondary-line: rgba(255, 255, 255, 0.7);
+  --on-page-secondary: #ffffff;
   --progress: #489afb;
   --danger: #c4231d;
   --danger-line: rgba(196, 35, 29, 0.45);
