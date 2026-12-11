@@ -17,6 +17,12 @@ it('finds the storage key only for clips made with the text form', function (str
     'encoded traversal' => ['https://files.interclip.app/fn0123456789abcdef0123456789abcdef%2F..%2Fclip.txt', null],
 ]);
 
+/**
+ * Upload storage whose S3 client answers every request with $body.
+ * Guzzle builds stream bodies through static helpers.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess)
+ */
 function textStorage(string $body, ?Aws\CommandInterface &$sent = null): UploadStorage
 {
     $handler = new Aws\MockHandler([
