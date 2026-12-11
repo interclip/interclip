@@ -29,7 +29,8 @@
 
   .upload-dialog[data-state="confirm"] &[data-for="confirm"],
   .upload-dialog[data-state="uploading"] &[data-for="uploading"],
-  .upload-dialog[data-state="failed"] &[data-for="failed"] {
+  .upload-dialog[data-state="failed"] &[data-for="failed"],
+  .upload-dialog[data-state="nocode"] &[data-for="nocode"] {
     display: flex;
   }
 }

@@ -65,6 +65,7 @@
   const appUrl = <?php echo json_encode(rtrim((string) ($_ENV['APP_URL'] ?? ''), '/')) ?>;
   const fileUploadHost = <?php echo json_encode(strtolower((string) ($_ENV['FILES_UPLOAD_HOST'] ?? ''))) ?>;
   const csrfToken = <?php echo json_encode($menuCsrfToken) ?>;
+  const csrfTokenExpiresIn = <?php echo max(0, (int) ($_SESSION['token-expire'] ?? 0) - time()) ?>;
 </script>
 
 <script data-cfasync="false" src="<?php echo ROOT ?>/out/menu.js?v=<?php echo filemtime(ROOT_DIR . '/out/menu.js'); ?>"></script>

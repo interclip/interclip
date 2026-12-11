@@ -49,4 +49,17 @@ $errorIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
             <button type="button" class="button" data-upload-choose>Choose another</button>
         </div>
     </section>
+
+    <section class="upload-state" data-for="nocode">
+        <h2 id="upload-title-nocode">File uploaded, no code yet</h2>
+        <div class="upload-file">
+            <div class="upload-file-name" data-upload-name></div>
+            <div class="upload-file-size"><span data-upload-size></span> · uploaded</div>
+        </div>
+        <div class="form-error" role="alert"><?php echo $errorIcon ?><span>The page was open for too long to save the clip. Your file is safe, there is no need to upload it again.</span></div>
+        <div class="upload-actions">
+            <a class="button button--primary" data-upload-create>Create code</a>
+            <button type="button" class="button" data-copy="">Copy file link</button>
+        </div>
+    </section>
 </dialog>

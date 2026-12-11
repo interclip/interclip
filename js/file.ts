@@ -3,6 +3,8 @@ import { a11yClick } from "./ui-helpers";
 import { dragKind, droppedLink } from "./lib/drop";
 import { formatBytes } from "./lib/utils";
 import { describeUploadFailure, skippedFilesNote } from "./lib/uploadMessages";
+import { createCodeHref, pageTokenExpired } from "./lib/pageToken";
+import { bindCopyButtons } from "./lib/copy";
 import {
   catchall,
   object,
@@ -37,7 +39,7 @@ if (gistForm) {
 }
 
 // The dialog shows one state at a time; the text inside comes from PHP.
-type UploadState = "confirm" | "uploading" | "failed";
+type UploadState = "confirm" | "uploading" | "failed" | "nocode";
 let selectedFile: File | null = null;
 let lastPercent = 0;
 let pickFile = () => {};
@@ -88,6 +90,7 @@ modal.querySelector("[data-upload-choose]")?.addEventListener("click", () => {
 
 declare global {
   const csrfToken: string;
+  const csrfTokenExpiresIn: number;
   const fileUploadHost: string;
   const fileUploadLimit: number;
 }
@@ -125,9 +128,22 @@ const registerDomAction = (el: HTMLElement, callback: () => any) => {
   };
 };
 
-function showCode(data) {
+const pageLoadedAt = Date.now();
+bindCopyButtons(modal);
+
+// Turns the uploaded file into a clip. If the page's token has run out, saving
+// would fail, so the dialog offers a fresh page with the link instead.
+function showCode(url: string) {
+  modal.onclose = null;
+  if (pageTokenExpired(csrfTokenExpiresIn, pageLoadedAt)) {
+    modal.querySelector<HTMLAnchorElement>("[data-upload-create]")!.href =
+      createCodeHref(root, url);
+    modal.querySelector<HTMLButtonElement>("[data-copy]")!.dataset.copy = url;
+    showState("nocode");
+    return;
+  }
   modal.close();
-  submitClip(data);
+  submitClip(url);
 }
 
 const progressBar = document.getElementById(
