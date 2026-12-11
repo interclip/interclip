@@ -42,42 +42,11 @@
   }
 }
 
-#triggerModal,
 #settingsModal .closeBtn {
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-}
-
-#triggerModal {
-  display: block;
-
-  &:focus-visible {
-    outline: 2px solid white;
-    outline-offset: -4px;
-  }
-}
-
-.settingsIcon {
-  width: 27px;
-  height: 27px;
-  transition-duration: 0.5s;
-  float: right;
-  margin: 10px;
-  color: white;
-  position: relative;
-  z-index: 1;
-}
-
-li:hover .settingsIcon {
-  transform: rotate(90deg);
-}
-
-@media screen and (prefers-reduced-motion: reduce) {
-  li:hover .settingsIcon {
-    transform: unset;
-  }
 }
 
 @media only screen and (max-width: 1000px) {
