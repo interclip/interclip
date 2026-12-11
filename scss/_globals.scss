@@ -12,8 +12,8 @@
   top: 0;
 }
 
-// Light theme: white on the blue page, blue on white cards and fields.
-// dark.scss makes the page selection blue as well.
+/* Light theme: white on the blue page, blue on white cards and fields.
+   dark.scss makes the page selection blue as well. */
 ::selection {
   background: #fff;
   color: #1169d0;

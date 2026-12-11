@@ -1,5 +1,5 @@
-// Shown while a file or link is dragged over the page
-// (includes/components/html/drop-overlay.php). Dark in both themes.
+/* Shown while a file or link is dragged over the page
+   (includes/components/html/drop-overlay.php). Dark in both themes. */
 .drop-overlay {
   position: fixed;
   inset: 0;
@@ -13,7 +13,7 @@
     display: none;
   }
 
-  // Drags are handled on the window; the overlay only shows the message.
+  /* Drags are handled on the window; the overlay only shows the message. */
   * {
     pointer-events: none;
   }

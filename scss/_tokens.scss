@@ -1,4 +1,4 @@
-// Light theme values. dark.scss overrides the same custom properties.
+/* Light theme values. dark.scss overrides the same custom properties. */
 :root {
   --page-bg: #1169d0;
   --page-text: #fff;
@@ -23,7 +23,7 @@
   --accent: #1169d0;
   --primary: #1169d0;
   --on-primary: #fff;
-  // Buttons placed straight on the page background rather than in a card.
+  /* Buttons placed straight on the page background rather than in a card. */
   --page-primary: #fff;
   --on-page-primary: #1169d0;
   --page-secondary: transparent;

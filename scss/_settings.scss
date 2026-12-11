@@ -1,4 +1,4 @@
-// The settings dialog (includes/components/html/settings.php).
+/* The settings dialog (includes/components/html/settings.php). */
 .settings-dialog {
   box-sizing: border-box;
   width: calc(100% - 32px);
@@ -75,7 +75,7 @@
   border-top: 1px solid var(--card-line);
 }
 
-// "Remove all data" asks once more before clearing anything.
+/* "Remove all data" asks once more before clearing anything. */
 .confirm {
   summary {
     list-style: none;

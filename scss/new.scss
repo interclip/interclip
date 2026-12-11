@@ -87,7 +87,7 @@
   }
 }
 
-// The QR code stays dark on white in both themes so scanners can read it.
+/* The QR code stays dark on white in both themes so scanners can read it. */
 .created-qr-frame {
   padding: 4px;
   border: 1px solid var(--card-line);

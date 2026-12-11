@@ -29,8 +29,8 @@
 .code-input {
   width: 320px;
   margin: 0 auto;
-  // The input is wider than the boxes; clip the caret that would otherwise
-  // sit past the fifth box once the code is complete.
+  /* The input is wider than the boxes; clip the caret that would otherwise
+     sit past the fifth box once the code is complete. */
   overflow: clip;
 
   input {
@@ -49,8 +49,8 @@
       outline: none;
     }
 
-    // A highlight would span the letter-spacing and run across the boxes,
-    // so selected characters are tinted instead.
+    /* A highlight would span the letter-spacing and run across the boxes,
+       so selected characters are tinted instead. */
     &::selection {
       background: transparent;
       color: var(--accent);

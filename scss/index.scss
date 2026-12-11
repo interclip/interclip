@@ -3,7 +3,7 @@
 @import "drop-overlay";
 @import "globals";
 
-// Desktop: the submit button sits inside the field. Phone: it drops below.
+/* Desktop: the submit button sits inside the field. Phone: it drops below. */
 .clip-form {
   display: grid;
   gap: 12px;

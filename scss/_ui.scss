@@ -1,4 +1,4 @@
-// Shared building blocks for the redesigned pages.
+/* Shared building blocks for the redesigned pages. */
 
 @keyframes rise {
   from {
@@ -46,7 +46,7 @@ dialog[open]::backdrop {
   font-variant-ligatures: none;
 }
 
-// Page shell: a centred column below the header.
+/* Page shell: a centred column below the header. */
 .page {
   flex: 1;
   display: flex;
@@ -170,7 +170,7 @@ dialog[open]::backdrop {
   }
 }
 
-// Text input with an icon and an optional inline button.
+/* Text input with an icon and an optional inline button. */
 .field {
   display: flex;
   align-items: center;
@@ -221,7 +221,7 @@ dialog[open]::backdrop {
   }
 }
 
-// Segmented control built from radio inputs. Set --count for 3+ options.
+/* Segmented control built from radio inputs. Set --count for 3+ options. */
 .seg {
   position: relative;
   display: flex;
@@ -311,7 +311,7 @@ dialog :is(a, button, textarea, summary):focus-visible {
   }
 }
 
-// A row of buttons under a page intro, such as on error pages.
+/* A row of buttons under a page intro, such as on error pages. */
 .page-actions {
   display: flex;
   flex-wrap: wrap;
@@ -331,7 +331,7 @@ dialog :is(a, button, textarea, summary):focus-visible {
   }
 }
 
-// An inline error under a form field.
+/* An inline error under a form field. */
 .form-error {
   display: flex;
   align-items: flex-start;

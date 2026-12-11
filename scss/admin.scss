@@ -1,4 +1,4 @@
-// The admin dashboard (public/admin.php).
+/* The admin dashboard (public/admin.php). */
 .admin-page {
   justify-content: flex-start;
   gap: 24px;
@@ -33,7 +33,7 @@
   vertical-align: middle;
 }
 
-// Three cards on top, two wider ones below; one column on phones.
+/* Three cards on top, two wider ones below; one column on phones. */
 .admin-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
