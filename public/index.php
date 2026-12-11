@@ -73,6 +73,7 @@
         </div>
         <?php include "includes/components/html/upload-dialog.php"; ?>
     </main>
+    <?php include "includes/components/html/drop-overlay.php"; ?>
     <script data-cfasync="false" src="<?php echo ROOT ?>/out/index.js?v=<?php echo filemtime(ROOT_DIR . '/out/index.js'); ?>" defer> </script>
 </body>
 

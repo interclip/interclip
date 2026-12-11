@@ -1,5 +1,6 @@
 import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
-import { a11yClick, alertUser } from "./ui-helpers";
+import { a11yClick } from "./ui-helpers";
+import { dragKind, droppedLink } from "./lib/drop";
 import { formatBytes } from "./lib/utils";
 import { describeUploadFailure, skippedFilesNote } from "./lib/uploadMessages";
 import {
@@ -89,7 +90,6 @@ declare global {
   const csrfToken: string;
   const fileUploadHost: string;
   const fileUploadLimit: number;
-  let fileOver: boolean;
 }
 
 const submitClip = (url: string) => {
@@ -305,122 +305,77 @@ export async function uploadFile(file: File) {
   uploadRequest.send(formData);
 }
 
-function triggerCallback(e: DragEvent | Event, callback: () => {}) {
-  if (!callback || typeof callback !== "function") {
-    return;
-  }
+// Dragging a file or link over the page shows an overlay that takes the drop.
+const overlay = document.getElementById("dropOverlay");
+const clipInput = document.getElementById(
+  "search-input",
+) as HTMLInputElement | null;
+const accepts = {
+  files: overlay?.querySelector('[data-for="file"]') != null,
+  links: clipInput !== null,
+};
 
-  //@ts-ignore
-  if (e.target?.files) {
-    //@ts-ignore
-    callback.call(null, e.target.files);
-    return;
-  }
-  if (e instanceof DragEvent) {
-    if (e.dataTransfer && !e.dataTransfer.files) {
-      const urls = new Set<string>();
+const hideOverlay = () => {
+  if (!overlay) return;
+  overlay.hidden = true;
+  delete overlay.dataset.kind;
+};
 
-      // "Borrowed" from https://github.com/thinkverse/draggable/blob/ddb6d6ff23ef80fb60f80d4119586f4b0902e8f5/src/draggable.ts#L40-L46
-      for (const item of e.dataTransfer.items) {
-        if (["text/uri-list", "text/plain"].includes(item.type)) {
-          urls.add(e.dataTransfer.getData("URL"));
-          continue;
-        }
-      }
+if (overlay) {
+  window.addEventListener("dragenter", (event) => {
+    const kind = dragKind(Array.from(event.dataTransfer?.types ?? []), accepts);
+    if (!kind) return;
+    event.preventDefault();
+    overlay.dataset.kind = kind;
+    overlay.hidden = false;
+  });
 
-      const firstURL = urls.values().next().value;
-      if ([...urls].length !== 0 && firstURL && firstURL !== "") {
-        submitClip(firstURL);
-        return;
-      }
+  overlay.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  });
+  // The overlay's children ignore the pointer, so this fires only on leaving.
+  overlay.addEventListener("dragleave", hideOverlay);
+
+  overlay.addEventListener("drop", (event) => {
+    event.preventDefault();
+    const kind = overlay.dataset.kind;
+    hideOverlay();
+    if (!event.dataTransfer) return;
+    if (kind === "file") {
+      confirmUpload(event.dataTransfer.files);
+    } else if (kind === "link" && clipInput) {
+      const link = droppedLink((type) => event.dataTransfer!.getData(type));
+      if (!link) return;
+      clipInput.value = link;
+      clipInput.focus();
     }
-
-    if (e.dataTransfer) {
-      const files = e.dataTransfer.files;
-      if (files.length > 0) {
-        callback.call(null, files);
-      }
-    }
-  } else {
-    alertUser({
-      title: "Something has gone wrong",
-      text: "Please selecting your file again",
-      icon: "error",
-    });
-  }
+  });
 }
 
-window.fileOver = false;
-
-function makeDroppable(element: HTMLElement, callback: any) {
-  const input = document.createElement("input");
-  input.setAttribute("type", "file");
-  input.setAttribute("multiple", "false");
-  input.style.display = "none";
-  input.addEventListener("change", (e) => {
-    triggerCallback(e, callback);
-  });
-  element.appendChild(input);
-  pickFile = () => {
-    input.value = "";
-    input.click();
-  };
-
-  element.addEventListener("dragover", (e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    fileOver = true;
-    if (dropzone) {
-      dropzone.classList.add("dragover");
-    }
-    element.classList.add("dragover");
-  });
-
-  element.addEventListener("dragleave", (e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    fileOver = false;
-    setInterval(() => {
-      if (!fileOver) {
-        element.classList.remove("dragover");
-        if (dropzone) {
-          dropzone.classList.remove("dragover");
-        }
-      }
-    }, 100);
-  });
-
-  element.addEventListener("dragend", (e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    fileOver = false;
-    setInterval(() => {
-      if (!fileOver) {
-        element.classList.remove("dragover");
-        if (dropzone) {
-          dropzone.classList.remove("dragover");
-        }
-      }
-    }, 100);
-  });
-
-  element.addEventListener("drop", (e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    fileOver = false;
-    element.classList.remove("dragover");
-    triggerCallback(e, callback);
-  });
-
-  if (dropzone) {
-    dropzone.onclick = () => pickFile();
-  }
-}
-
-makeDroppable(document.body, (files: FileList) => {
-  dropzone?.classList.remove("dragover");
-  confirmUpload(files);
+// A file dropped anywhere else must not replace the page.
+window.addEventListener("dragover", (event) => {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  if (event.target !== overlay) event.dataTransfer.dropEffect = "none";
 });
+window.addEventListener("drop", (event) => {
+  if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+});
+
+// The drop area opens the file picker.
+const fileInput = document.createElement("input");
+fileInput.type = "file";
+fileInput.hidden = true;
+fileInput.addEventListener("change", () => {
+  if (fileInput.files) confirmUpload(fileInput.files);
+});
+document.body.append(fileInput);
+pickFile = () => {
+  fileInput.value = "";
+  fileInput.click();
+};
+if (dropzone) dropzone.onclick = () => pickFile();
 
 document.onpaste = (event) => {
   const files = Array.from(event.clipboardData?.items ?? [])

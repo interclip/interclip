@@ -47,10 +47,6 @@ img {
   filter: grayscale(20%) !important;
 }
 
-.droppable-area {
-  background: #111 !important;
-}
-
 #percentage-bar {
   background: #373737 !important;
   color: white !important;
@@ -62,10 +58,6 @@ img {
   --alert-muted: #c5c5c5;
   --alert-accent: #56a0fa;
   --alert-error: #ff9a96;
-}
-
-body.dragover {
-  background: #3b3b3b !important;
 }
 
 /* Admin bar */

@@ -1,11 +1,6 @@
 @import "upload-dialog";
+@import "drop-overlay";
 @import "globals";
-
-// The whole page is a drop target while a file is dragged over it.
-body.dragover {
-  outline: 4px dashed var(--accent);
-  outline-offset: -8px;
-}
 
 .upload-card {
   max-width: 600px;
@@ -79,12 +74,6 @@ body.dragover {
     border-color 180ms ease;
 
   &:hover {
-    background-color: var(--soft);
-  }
-
-  &.dragover {
-    border-color: var(--accent);
-    border-style: solid;
     background-color: var(--soft);
   }
 

@@ -53,7 +53,7 @@
                 <p class="page-note">Uploading needs JavaScript. You can still <a href="<?php echo ROOT ?>/">clip a link</a>.</p>
             </noscript>
             <?php include "includes/components/html/upload-dialog.php"; ?>
-            <script data-cfasync="false" src="<?php echo ROOT ?>/out/file.js?v=<?php echo filemtime(ROOT_DIR . '/out/file.js'); ?>"></script>
+            <script data-cfasync="false" src="<?php echo ROOT ?>/out/file.js?v=<?php echo filemtime(ROOT_DIR . '/out/file.js'); ?>" defer></script>
         <?php else : ?>
             <div class="card upload-card upload-card--off">
                 <p>File uploads are paused while we work on a fix. See
@@ -62,6 +62,7 @@
             </div>
         <?php endif; ?>
     </main>
+    <?php include "includes/components/html/drop-overlay.php"; ?>
 </body>
 
 </html>
