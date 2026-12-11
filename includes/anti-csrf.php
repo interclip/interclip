@@ -60,17 +60,6 @@ function validateCsrfToken(?string $token): bool
         && hash_equals($_SESSION['token'], $token);
 }
 
-function validate(): bool
-{
-    if (!validateCsrfToken(csrfTokenFromRequest())) {
-        http_response_code(403);
-        header('Content-Type: text/plain; charset=UTF-8');
-        exit('Invalid or expired CSRF token. Reload the page and try again.');
-    }
-
-    return true;
-}
-
 function destroySecureSession(): void
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {

@@ -18,12 +18,20 @@ function startBrowserSession(): void
     startSecureSession();
 }
 
-function renderRouteError(int $status): never
+/**
+ * A page explaining an error. $copy overrides the title and message for the
+ * status; $actions picks the buttons under it: home or logout.
+ *
+ * @param array{0: string, 1: string}|null $copy
+ */
+function renderRouteError(int $status, ?array $copy = null, string $actions = 'home'): never
 {
     global $conn, $isStaff, $user;
 
     http_response_code($status);
     $statusCode = $status;
+    $errorCopy = $copy;
+    $errorActions = $actions;
     startBrowserSession();
     require ROOT_DIR . '/includes/error.php';
     exit;

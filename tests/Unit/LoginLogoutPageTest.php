@@ -1,0 +1,29 @@
+<?php
+
+function projectFile(string $path): string
+{
+    return file_get_contents(dirname(__DIR__, 2) . '/' . $path);
+}
+
+it('asks again with a fresh token when logging out from a page left open too long', function () {
+    $logout = projectFile('public/logout.php');
+    $check = strpos($logout, 'if (!validateCsrfToken(csrfTokenFromRequest())) {');
+    $confirm = strpos($logout, "renderRouteError(403, ['Log out?',");
+
+    expect($check)->toBeInt()
+        ->and($confirm)->toBeInt()
+        ->and($check)->toBeLessThan($confirm)
+        ->and($confirm)->toBeLessThan(strpos($logout, 'destroySecureSession();'))
+        ->and($logout)->toContain("'logout');")
+        ->and($logout)->not()->toContain('validate();');
+});
+
+it('offers the actions each message page needs', function () {
+    $errorPage = projectFile('includes/error.php');
+    $router = projectFile('router.php');
+
+    expect($router)->toContain('function renderRouteError(int $status, ?array $copy = null, string $actions = \'home\'): never')
+        ->and($errorPage)->toContain('[$errorTitle, $message] = $errorCopy ?? errorPageCopy($status);')
+        ->and($errorPage)->toContain('<form method="POST" action="<?php echo ROOT ?>/logout">')
+        ->and($errorPage)->toContain('value="<?php echo escapeHtml(store()) ?>"');
+});
