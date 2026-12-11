@@ -17,7 +17,9 @@
   background: white;
 }
 
-input::selection {
+input::selection,
+section aside ::selection,
+#settingsModal ::selection {
   color: white;
   background: #157efb;
 }
