@@ -21,9 +21,15 @@ it('accepts only the current unexpired CSRF token', function () {
 
 it('checks CSRF before creating a browser-submitted clip', function () {
     $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/set.php');
+    $check = strpos($controller, "if (!validateCsrfToken(csrfTokenFromRequest())) {\n  \$clipFailure = 'expired';");
+    $create = strpos($controller, 'createClip($url)');
+    $failureExit = strpos($controller, "include ROOT_DIR . '/public/index.php';\n  exit;");
 
-    expect(strpos($controller, 'validate();'))
-        ->toBeLessThan(strpos($controller, 'createClip($url)'));
+    expect($check)->toBeInt()
+        ->and($create)->toBeInt()
+        ->and($failureExit)->toBeInt()
+        ->and($check)->toBeLessThan($create)
+        ->and($failureExit)->toBeLessThan(strpos($controller, '<!DOCTYPE html>'));
 });
 
 it('sets browser clip error statuses before rendering output', function () {

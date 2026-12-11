@@ -190,6 +190,12 @@ dialog[open]::backdrop {
     box-shadow: 0 0 0 4px var(--glow);
   }
 
+  &.is-error,
+  &.is-error:focus-within {
+    border-color: #e0605a;
+    box-shadow: 0 0 0 4px rgba(224, 96, 90, 0.22);
+  }
+
   > svg {
     color: var(--card-muted);
   }
@@ -302,5 +308,24 @@ dialog :is(a, button, textarea, summary):focus-visible {
   ::backdrop {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+// An inline error under a form field.
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger-line);
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: left;
+  animation: rise 220ms var(--ease-out) both;
+
+  svg {
+    flex: none;
+    margin-top: 1px;
+    color: var(--danger);
   }
 }

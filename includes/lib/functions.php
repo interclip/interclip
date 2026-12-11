@@ -195,3 +195,16 @@ function withDefaultScheme(string $input): string
 
     return preg_match($host, $input) === 1 ? 'https://' . $input : $input;
 }
+
+/** The message shown under the link field when creating a clip fails (HTML). */
+function clipFormError(string $reason, int $retryAfter = 0): string
+{
+    return match ($reason) {
+        'missing' => 'Paste a link first.',
+        'not-link' => 'That doesn’t look like a link.',
+        'expired' => 'This page was open for a while, so nothing was saved. Press <b>Create clip</b> again.',
+        'busy' => 'Too many clips in a short time. Try again in '
+            . $retryAfter . ($retryAfter === 1 ? ' second.' : ' seconds.'),
+        default => 'Couldn’t save your link. It’s still in the box, so try again.',
+    };
+}

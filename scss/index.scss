@@ -25,17 +25,9 @@
     margin-right: 8px;
   }
 
-  > .clip-hint {
-    grid-area: 2 / 1;
-  }
-
   @media (max-width: 480px) {
     > .field {
       padding-right: 7px;
-    }
-
-    > .clip-hint {
-      grid-area: 3 / 1;
     }
 
     > .button {
