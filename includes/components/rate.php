@@ -3,10 +3,26 @@
 include_once __DIR__ . '/redis.php';
 include_once __DIR__ . '/../lib/security.php';
 
+/**
+ * Lets a page render its own response when a limit is hit. The handler gets
+ * the status and Retry-After seconds and must not return.
+ */
+function onRateLimited(?callable $handler): void
+{
+    $GLOBALS['rateLimitHandler'] = $handler;
+}
+
 function abortRateLimitedRequest(int $status, int $retryAfter, string $message): never
 {
+    $retryAfter = max(1, $retryAfter);
     http_response_code($status);
-    header('Retry-After: ' . max(1, $retryAfter));
+    header('Retry-After: ' . $retryAfter);
+
+    $handler = $GLOBALS['rateLimitHandler'] ?? null;
+    if ($handler !== null) {
+        $handler($status, $retryAfter);
+        exit;
+    }
 
     $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
     $apiPrefix = (ROOT === '' ? '' : ROOT) . '/api/';
