@@ -22,7 +22,10 @@ function startBrowserSession(): void
  * A page explaining an error. $copy overrides the title and message for the
  * status; $actions picks the buttons under it: home, login or logout.
  *
+ * The locals set here are read by includes/error.php, which PHPMD cannot see.
+ *
  * @param array{0: string, 1: string}|null $copy
+ * @SuppressWarnings(PHPMD.UnusedLocalVariable)
  */
 function renderRouteError(int $status, ?array $copy = null, string $actions = 'home'): never
 {
@@ -37,7 +40,12 @@ function renderRouteError(int $status, ?array $copy = null, string $actions = 'h
     exit;
 }
 
-/** The receive form with a short link's code ready to fix and why it failed. */
+/**
+ * The receive form with a short link's code ready to fix and why it failed.
+ * The locals set here are read by public/receive.php, which PHPMD cannot see.
+ *
+ * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+ */
 function renderReceiveForm(int $status, string $code, string $reason, int $retryAfter = 0): never
 {
     global $conn, $isStaff, $user;
