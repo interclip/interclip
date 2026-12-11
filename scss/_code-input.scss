@@ -9,9 +9,10 @@
   @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='#{$width}' height='#{$height}' fill='none' stroke='#{$stroke}' stroke-width='2'>#{$rects}</svg>");
 }
 
-// Stroke colours are URL-encoded hex values.
-@mixin code-input-boxes($stroke) {
-  .code-input input {
+// Stroke colours are URL-encoded hex values. $scope raises specificity so the
+// dark theme (loaded before page styles) still wins.
+@mixin code-input-boxes($stroke, $scope: null) {
+  #{$scope} .code-input input {
     background-image: code-boxes(320, 76, 54, 66, $stroke);
 
     &:focus {
