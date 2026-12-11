@@ -1,7 +1,9 @@
 import {
   array,
   int,
+  maxLength,
   object,
+  optional,
   regex,
   string,
   unknown as unknownSchema,
@@ -11,11 +13,14 @@ import type { infer as Infer } from "zod/mini";
 const RECENT_CLIPS_KEY = "recentClips";
 const RECENT_CLIP_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 const MAX_RECENT_CLIPS = 6;
+const MAX_LABEL_LENGTH = 300;
 
 const clipCodeSchema = string().check(regex(/^[A-Za-z0-9]{5}$/));
 const recentClipSchema = object({
   code: clipCodeSchema,
   expiresAt: int(),
+  // What the clip points to, as shown in the list. Older entries have none.
+  label: optional(string().check(maxLength(MAX_LABEL_LENGTH))),
 });
 const storedRecentClipsSchema = array(unknownSchema());
 
@@ -86,7 +91,7 @@ export const getRecentlyMadeClipEntries = (): RecentClip[] => {
   }
 };
 
-export const rememberClip = (clipCode: string) => {
+export const rememberClip = (clipCode: string, label = "") => {
   if (!isClipCode(clipCode)) return;
 
   const recentClips = getRecentlyMadeClipEntries().filter(
@@ -95,6 +100,7 @@ export const rememberClip = (clipCode: string) => {
   recentClips.unshift({
     code: clipCode,
     expiresAt: Date.now() + RECENT_CLIP_TTL_MS,
+    label: label.slice(0, MAX_LABEL_LENGTH),
   });
 
   try {

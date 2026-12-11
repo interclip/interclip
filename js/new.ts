@@ -5,6 +5,7 @@ bindCopyButtons();
 
 declare global {
   const code: string;
+  const clipLabel: string;
 }
 
-rememberClip(code);
+rememberClip(code, clipLabel);

@@ -3,6 +3,7 @@ include_once 'includes/lib/init.php';
 include_once 'includes/lib/headers.php';
 include_once 'includes/anti-csrf.php';
 include_once 'includes/lib/qrcode.php';
+include_once 'includes/lib/functions.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 validate();
@@ -71,6 +72,7 @@ if ($url === null) {
       <p class="page-note">Expires within 48 hours · <a href="<?php echo ROOT ?>/">Clip another link</a></p>
       <script data-cfasync="false" nonce="<?php echo escapeHtml(cspNonce()) ?>">
         const code = <?php echo json_encode($usr, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const clipLabel = <?php echo json_encode(describeClipUrl($url)['label'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
       </script>
       <script data-cfasync="false" src="<?php echo ROOT ?>/out/new.js?v=<?php echo filemtime(ROOT_DIR . '/out/new.js'); ?>"></script>
     <?php else : ?>
