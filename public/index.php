@@ -30,9 +30,13 @@
                 <input type="hidden" name="token" value="<?= htmlspecialchars(store(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" />
                 <div class="field">
                     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
-                    <input type="text" inputmode="url" autocomplete="off" name="input" placeholder="https://youtu.be/dQw4w9WgXcQ" id="search-input" maxlength="2048" required autofocus />
+                    <input type="text" inputmode="url" autocomplete="off" name="input" placeholder="youtu.be/dQw4w9WgXcQ" autocapitalize="off" spellcheck="false" id="search-input" maxlength="2048" required autofocus />
                 </div>
                 <button type="submit" class="button button--primary">Create clip</button>
+                <div class="clip-hint">
+                    <span>https:// is added for you</span>
+                    <a href="<?php echo ROOT ?>/file">Share text or a file instead</a>
+                </div>
             </form>
             <section class="recent-clips" id="recentClips" aria-labelledby="recentClipsTitle" hidden>
                 <h2 id="recentClipsTitle">Recent clips</h2>
@@ -42,6 +46,7 @@
                         <a class="recent-clip">
                             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4 M3.5 3.8v4.6h4.6 M12 7.5V12l3 2"></path></svg>
                             <span class="recent-clip-code mono"></span>
+                            <span class="recent-clip-label"></span>
                             <span class="recent-clip-time"></span>
                         </a>
                     </li>

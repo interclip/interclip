@@ -11,6 +11,7 @@ for (const clip of getRecentlyMadeClipEntries()) {
   const item = template.content.cloneNode(true) as DocumentFragment;
   item.querySelector("a")!.href = `${root}/${encodeURIComponent(clip.code)}`;
   item.querySelector(".recent-clip-code")!.textContent = clip.code;
+  item.querySelector(".recent-clip-label")!.textContent = clip.label ?? "";
   item.querySelector(".recent-clip-time")!.textContent = formatTimeLeft(
     clip.expiresAt,
   );

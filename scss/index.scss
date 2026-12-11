@@ -25,9 +25,17 @@
     margin-right: 8px;
   }
 
+  > .clip-hint {
+    grid-area: 2 / 1;
+  }
+
   @media (max-width: 480px) {
     > .field {
       padding-right: 7px;
+    }
+
+    > .clip-hint {
+      grid-area: 3 / 1;
     }
 
     > .button {
@@ -36,6 +44,20 @@
       height: 48px;
       margin-right: 0;
     }
+  }
+}
+
+.clip-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--card-muted);
+
+  a {
+    font-weight: 600;
   }
 }
 
@@ -84,8 +106,19 @@
   letter-spacing: 0.04em;
 }
 
+.recent-clip-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--card-muted);
+}
+
 .recent-clip-time {
   margin-left: auto;
+  white-space: nowrap;
   font-size: 13px;
   color: var(--card-muted);
 }
