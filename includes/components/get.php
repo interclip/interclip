@@ -10,6 +10,42 @@ include_once __DIR__ . '/../lib/security.php';
  */
 function lookupClipUrl(string $code): ?string
 {
+    return lookupClip($code)['url'] ?? null;
+}
+
+/**
+ * A clip's link and expiry (Unix microseconds, or null for clips that never
+ * expire) from its database row, or null if the row is not a valid clip.
+ *
+ * @return array{url: string, expiresAt: int|null}|null
+ */
+function clipFromRow(mixed $row): ?array
+{
+    if (!is_array($row) || !is_string($row['url'] ?? null) || !array_key_exists('expires_at', $row)) {
+        return null;
+    }
+
+    $expiresAt = null;
+    if ($row['expires_at'] !== null) {
+        $expiresAt = is_string($row['expires_at']) ? clipExpiryMicroseconds($row['expires_at']) : null;
+        if ($expiresAt === null) {
+            return null;
+        }
+    }
+
+    $url = resolveStoredClipDestination($row['url']);
+
+    return $url === null ? null : ['url' => $url, 'expiresAt' => $expiresAt];
+}
+
+/**
+ * Resolve an unexpired clip from Redis or MySQL, with its expiry in Unix
+ * microseconds (null for old clips that never expire).
+ *
+ * @return array{url: string, expiresAt: int|null}|null
+ */
+function lookupClip(string $code): ?array
+{
     $lookupCode = normalizeClipCode($code);
     if ($lookupCode === null) {
         return null;
@@ -19,9 +55,9 @@ function lookupClipUrl(string $code): ?string
     // before checking either the clip cache or database.
     enforceClipLookupRateLimit();
 
-    $cachedUrl = getClipRedis($lookupCode);
-    if ($cachedUrl !== null) {
-        return $cachedUrl;
+    $cached = getClipRecordRedis($lookupCode);
+    if ($cached !== null) {
+        return $cached;
     }
 
     $clipConnection = null;
@@ -37,35 +73,16 @@ function lookupClipUrl(string $code): ?string
         $statement->bind_param('s', $lookupCode);
         $statement->execute();
         $result = $statement->get_result();
-        $row = $result->fetch_assoc();
+        $clip = clipFromRow($result->fetch_assoc());
         $statement->close();
 
-        if (
-            !is_array($row)
-            || !isset($row['url'])
-            || !array_key_exists('expires_at', $row)
-            || !is_string($row['url'])
-            || (!is_string($row['expires_at']) && $row['expires_at'] !== null)
-        ) {
-            return null;
-        }
-
-        $normalizedUrl = resolveStoredClipDestination($row['url']);
-        $expiresAt = is_string($row['expires_at'])
-            ? clipExpiryMicroseconds($row['expires_at'])
-            : null;
-        if (
-            $normalizedUrl === null
-            || (is_string($row['expires_at']) && $expiresAt === null)
-        ) {
-            return null;
-        }
-
+        // Clips that never expire are not cached.
+        $expiresAt = $clip['expiresAt'] ?? null;
         if ($expiresAt !== null) {
-            storeClipRedis($lookupCode, $normalizedUrl, $expiresAt);
+            storeClipRedis($lookupCode, $clip['url'], $expiresAt);
         }
 
-        return $normalizedUrl;
+        return $clip;
     } catch (Throwable $exception) {
         error_log('Clip lookup failed: ' . $exception->getMessage());
 

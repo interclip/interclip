@@ -1,61 +1,103 @@
-@import "progressbar";
-@import "copy";
+@import "upload-dialog";
+@import "drop-overlay";
 @import "globals";
-@import "mobile";
-@import "fileModal";
-@import "tabs";
 
-body {
-  min-height: 100vh;
+.upload-card {
+  max-width: 600px;
+}
 
-  &.dragover {
-    min-height: calc(100vh - 10px);
-    background: #489afb;
-    border: 5px dashed white;
-  }
+.upload-card--off {
+  padding: 24px;
 
-  #dropzone {
-    .dragover {
-      background: #157efb;
-    }
+  p {
+    margin: 0;
   }
 }
 
-.droppable-area {
-  height: 20rem;
+.upload-tabs {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #005ac7;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.server-container {
-  margin-bottom: 2.5rem;
+/* The checked radio decides which panel shows; no script involved. */
+.upload-panel {
+  display: none;
+  height: 280px;
+
+  .upload-tabs:has(#what-file:checked) &--file,
+  .upload-tabs:has(#what-text:checked) &--text {
+    display: flex;
+  }
 }
 
-.code {
-  font-size: 3rem;
-}
+.upload-panel--text {
+  flex-direction: column;
+  gap: 12px;
 
-#gist {
   textarea {
-    border: 2px solid #333;
-    border-radius: 10px;
-    padding: 10px;
-    resize: vertical;
-    min-height: 5rem;
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 16px;
+    border: 1px solid var(--field-line);
+    border-radius: 12px;
+    background: var(--field-bg);
+    color: var(--card-text);
+    font: 15px/1.5 var(--font-mono);
+    resize: none;
 
-    &:focus {
-      background-color: #f5f5f5;
-    }
     &::placeholder {
-      color: #999;
+      color: var(--card-muted);
+      opacity: 1;
     }
   }
 }
 
-#copy {
-  display: none;
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 1.5px dashed var(--field-line);
+  border-radius: 12px;
+  background-color: transparent;
+  color: var(--card-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+
+  &:hover {
+    background-color: var(--soft);
+  }
+
+  svg {
+    box-sizing: content-box;
+    margin-bottom: 8px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--soft);
+    color: var(--accent);
+  }
 }
 
+.dropzone-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dropzone-browse {
+  color: var(--accent);
+}
+
+.dropzone-note {
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--card-muted);
+}

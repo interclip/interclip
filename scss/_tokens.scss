@@ -1,0 +1,45 @@
+/* Light theme values. dark.scss overrides the same custom properties. */
+:root {
+  --page-bg: #1169d0;
+  --page-text: #fff;
+  --page-muted: #eef5ff;
+  --page-line: rgba(255, 255, 255, 0.3);
+  --page-link: #fff;
+  --page-tile: rgba(255, 255, 255, 0.14);
+  --page-badge-line: #fff;
+  --header-bg: #333;
+
+  --card-bg: #fff;
+  --card-text: #151515;
+  --card-muted: #555;
+  --card-line: #e6e6e6;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.16);
+
+  --soft: #f1f3f5;
+  --thumb: #fff;
+  --field-bg: #fff;
+  --field-line: #858585;
+
+  --accent: #1169d0;
+  --primary: #1169d0;
+  --on-primary: #fff;
+
+  /* Buttons placed straight on the page background rather than in a card. */
+  --page-primary: #fff;
+  --on-page-primary: #1169d0;
+  --page-secondary: transparent;
+  --page-secondary-line: rgba(255, 255, 255, 0.7);
+  --on-page-secondary: #fff;
+  --progress: #489afb;
+  --danger: #c4231d;
+  --danger-line: rgba(196, 35, 29, 0.45);
+  --glow: rgba(17, 105, 208, 0.25);
+  --focus: #fff;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

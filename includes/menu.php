@@ -1,4 +1,4 @@
-<header>
+<header class="site-header">
 
   <?php
 
@@ -9,57 +9,39 @@
   $menuCsrfToken = store();
 
   $settingsIcon = <<<'SVG'
-  <svg class="settingsIcon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-    <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
-  </svg>
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z M19.4 13.5l1.6 1.2-2 3.5-1.9-.8a7.6 7.6 0 0 1-2.6 1.5L14.2 21h-4.4l-.3-2.1a7.6 7.6 0 0 1-2.6-1.5l-1.9.8-2-3.5 1.6-1.2a7.8 7.8 0 0 1 0-3L3 9.3l2-3.5 1.9.8a7.6 7.6 0 0 1 2.6-1.5L9.8 3h4.4l.3 2.1a7.6 7.6 0 0 1 2.6 1.5l1.9-.8 2 3.5-1.6 1.2a7.8 7.8 0 0 1 0 3z"></path></svg>
   SVG;
 
-  $index = 0;
-
   $pages = array(
-      // page => [url, title, (short title)]
+    // page => [path, title, short title]
     'clip' => ['', 'Clip a link', 'Clip'],
-    'file' => ['file', 'Upload a file', 'Upload'],
-    'receive' => ['receive', 'Receive a clip', 'Receive'],
+    'file' => ['file/', 'Upload a file', 'Upload'],
+    'receive' => ['receive/', 'Receive a clip', 'Receive'],
   );
 
   if ($isStaff && $_ENV['ENVIRONMENT'] !== 'staging') {
-    $pages += ['admin' => ['admin', 'Admin']];
+    $pages += ['admin' => ['admin/', 'Admin', 'Admin']];
   }
 
-  $pages += ['about' => ['about', 'About']];
+  $pages += ['about' => ['about/', 'About', 'About']];
+
+  $currentPage = currentMenuPage((string) ($_SERVER['REQUEST_URI'] ?? '/'), ROOT);
 
   include_once "components/html/adminbar.php";
 
   ?>
 
-  <nav role="navigation" aria-label="Menu">
-    <ul id="menu">
-
-      <?php
-      foreach ($pages as $page) {
-        $index++;
-
-        // Trailing slashes
-        if ($page[0] !== "") {
-          $page[0] = "$page[0]/";
-        }
-
-        if ($page[0] == "about/") {
-          echo '<li><a href="' . ROOT . '/about/">About</a></li><li class="triggerItem"><button type="button" class="no-styles" id="triggerModal" aria-label="Open settings" commandfor="settingsModal" command="show-modal">' . $settingsIcon . '</button></li>';
-          continue;
-        }
-
-        $title = escapeHtml($page[1]);
-        if (isset($page[2])) {
-          $title = '<span class="menu-title-full">' . $title . '</span>'
-            . '<span class="menu-title-short">' . escapeHtml($page[2]) . '</span>';
-        }
-
-        echo '<li><a href="' . ROOT . "/" . $page[0] . '">' . $title . '</a></li> ';
-      }
-      ?>
-    </ul>
+  <nav class="site-nav" aria-label="Menu">
+    <a class="nav-link nav-home" href="<?php echo ROOT ?>/" aria-label="Interclip home">
+      <img src="<?php echo ROOT ?>/img/logo.svg" alt="" width="28" height="28">
+    </a>
+    <?php foreach ($pages as $key => [$path, $title, $shortTitle]) : ?>
+      <a class="nav-link" href="<?php echo ROOT . '/' . $path ?>"<?php echo $key === $currentPage ? ' aria-current="page"' : '' ?>>
+        <span class="menu-title-full"><?php echo escapeHtml($title) ?></span>
+        <span class="menu-title-short"><?php echo escapeHtml($shortTitle) ?></span>
+      </a>
+    <?php endforeach; ?>
+    <button type="button" class="nav-link nav-settings js-only" id="triggerModal" aria-label="Open settings" commandfor="settingsModal" command="show-modal"><?php echo $settingsIcon ?></button>
   </nav>
   <?php if (is_array($user) && ($_ENV['AUTH_TYPE'] ?? 'account') === 'account') : ?>
     <form method="POST" action="<?php echo ROOT ?>/logout/" id="logout-form" hidden>
@@ -83,6 +65,7 @@
   const appUrl = <?php echo json_encode(rtrim((string) ($_ENV['APP_URL'] ?? ''), '/')) ?>;
   const fileUploadHost = <?php echo json_encode(strtolower((string) ($_ENV['FILES_UPLOAD_HOST'] ?? ''))) ?>;
   const csrfToken = <?php echo json_encode($menuCsrfToken) ?>;
+  const csrfTokenExpiresIn = <?php echo max(0, (int) ($_SESSION['token-expire'] ?? 0) - time()) ?>;
 </script>
 
 <script data-cfasync="false" src="<?php echo ROOT ?>/out/menu.js?v=<?php echo filemtime(ROOT_DIR . '/out/menu.js'); ?>"></script>

@@ -1,42 +1,133 @@
-@import "globals";
+/* The admin dashboard (public/admin.php). */
+.admin-page {
+  justify-content: flex-start;
+  gap: 24px;
+  padding: 32px 24px 48px;
 
-:root {
-  --border-radius: 5px;
-  --color-bg: #fff;
-  --color-secondary: #920de9;
+  .page-intro {
+    gap: 8px;
+
+    h1 {
+      font-size: 36px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 24px 16px 40px;
+
+    .page-intro h1 {
+      font-size: 28px;
+    }
+  }
 }
 
-section {
-  section {
+.badge {
+  margin-left: 10px;
+  padding: 2px 6px;
+  border: 1px solid var(--page-badge-line);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Three cards on top, two wider ones below; one column on phones. */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 1104px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-card {
+  grid-column: span 2;
+  max-width: none;
+  padding: 20px;
+  text-align: left;
+
+  &--wide {
+    grid-column: span 3;
+  }
+
+  @media (max-width: 900px) {
+    grid-column: auto;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+
+    svg {
+      flex: none;
+      color: var(--accent);
+    }
+  }
+}
+
+.admin-stats {
+  margin: 0;
+  font-size: 15px;
+
+  > div {
     display: flex;
     flex-wrap: wrap;
-    flex-direction: row;
-    align-content: center;
-    justify-content: center;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 10px 0;
+
+    + div {
+      border-top: 1px solid var(--card-line);
+    }
   }
 
-  & > h1,
-  & > p {
-    text-align: center;
+  dt {
+    color: var(--card-muted);
   }
 
-  aside {
-    background: white;
-    color: black;
-    width: 285px;
-    margin: 1rem;
-    padding: 1.25rem;
+  dd {
+    min-width: 0;
+    margin: 0 0 0 auto;
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+
+    &.is-muted {
+      color: var(--card-muted);
+      font-weight: 500;
+    }
   }
 }
 
-sup {
-  background-color: var(--color-secondary);
-  border-radius: var(--border-radius);
-  color: var(--color-bg);
-  font-size: xx-small;
-  font-weight: bold;
-  margin: 0.2rem;
-  padding: 0.2rem 0.3rem;
-  position: relative;
-  top: -2px;
+.admin-meter {
+  width: 100%;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--soft);
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+}
+
+.admin-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--card-muted);
 }

@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 require_once dirname(__DIR__, 2) . '/includes/components/redis.php';
 require_once dirname(__DIR__, 2) . '/includes/components/rate.php';
+require_once dirname(__DIR__, 2) . '/includes/components/get.php';
 
 final class FakeRedisClient
 {
@@ -237,3 +238,43 @@ it('does not expose Redis rate-limit exceptions in the response', function () {
         }
     });
 });
+
+it('returns a cached clip with its expiry for the result page', function () {
+    withFakeRedis(function (FakeRedisClient $redis) {
+        $now = 1_700_000_000_123_456;
+        $expires = $now + 3_600_000_000;
+
+        storeClipRedis('Ab1xZ', 'https://example.com/a', $expires, $now);
+
+        expect(getClipRecordRedis('AB1XZ', $now))->toBe(['url' => 'https://example.com/a', 'expiresAt' => $expires])
+            ->and(getClipRecordRedis('zzzz9', $now))->toBeNull()
+            ->and(getClipRecordRedis('AB1XZ', $expires))->toBeNull();
+    });
+});
+
+it('looks up a clip with its expiry, and its destination alone for short links', function () {
+    withFakeRedis(function (FakeRedisClient $redis) {
+        $expires = dateTimeUnixMicroseconds(new \DateTimeImmutable('+1 hour', new \DateTimeZone('UTC')));
+        storeClipRedis('Ab1xZ', 'https://example.com/a', $expires);
+
+        expect(lookupClip('ab1xz'))->toBe(['url' => 'https://example.com/a', 'expiresAt' => $expires])
+            ->and(lookupClipUrl('ab1xz'))->toBe('https://example.com/a');
+    });
+});
+
+it('turns a cached clip payload into its link and expiry', function () {
+    expect(\clipFromRedisPayload(['url' => 'https://example.com', 'expires' => 2_000], 1_000))
+        ->toBe(['url' => 'https://example.com', 'expiresAt' => 2_000]);
+});
+
+it('rejects cached clip payloads it cannot trust', function (mixed $payload) {
+    expect(\clipFromRedisPayload($payload, 1_000))->toBeNull();
+})->with([
+    'not an object' => ['https://example.com'],
+    'no url' => [['expires' => 2_000]],
+    'no expiry' => [['url' => 'https://example.com']],
+    'url not text' => [['url' => 5, 'expires' => 2_000]],
+    'expiry not a number' => [['url' => 'https://example.com', 'expires' => '2000']],
+    'expired' => [['url' => 'https://example.com', 'expires' => 1_000]],
+    'invalid url' => [['url' => '/relative', 'expires' => 2_000]],
+]);

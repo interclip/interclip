@@ -1,9 +1,5 @@
-ul#menu,
 #adminbar {
   line-height: initial;
-}
-
-#adminbar {
   width: calc(100% - 20px);
   padding: 6px 0;
   border: 1px solid black;
@@ -42,11 +38,25 @@ ul#menu,
   margin-left: auto;
 }
 
-.subitem {
-  display: none;
+.adminbar-logout {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 4px;
+  background: none;
+  color: white;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 15%);
+  }
 }
 
-#user-greet:hover .subitem,
-#adminbar:focus {
-  display: inline-block;
+/* Admin bar details that only fit on wide screens. */
+@media only screen and (max-width: 1000px) {
+  .lg {
+    display: none;
+  }
 }

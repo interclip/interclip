@@ -1,68 +1,122 @@
-@import "button";
+@import "tokens";
 @import "colors";
 @import "defaults";
+@import "ui";
+@import "globals";
 @import "adminbar";
 @import "settings";
 @import "alerts";
 
-ul#menu {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  overflow: auto;
-  background-color: #333;
+.site-header {
+  background: var(--header-bg);
+}
+
+.site-nav {
   display: flex;
   align-items: center;
+  gap: 4px;
+  height: 60px;
+  padding: 0 16px;
 
-  .menu-title-short {
+  @media (max-width: 480px) {
+    gap: 0;
+    padding: 0 8px;
+  }
+
+  @media (max-width: 359px) {
+    padding: 0 4px;
+  }
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #c4c4c4;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  &[aria-current="page"] {
+    background-color: rgba(255, 255, 255, 0.11);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+
+  @media (max-width: 480px) {
+    height: 44px;
+    padding: 0 11px;
+  }
+
+  /* Five links and the gear (with Admin) still fit 360px and 320px screens. */
+  @media (max-width: 400px) {
+    padding: 0 9px;
+  }
+
+  @media (max-width: 359px) {
+    padding: 0 6px;
+  }
+}
+
+.nav-home,
+.nav-settings {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.nav-home {
+  margin-right: 8px;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
+}
+
+.nav-settings {
+  margin-left: auto;
+  color: #fff;
+
+  svg {
+    transition: transform 400ms var(--ease-out);
+  }
+
+  &:hover svg {
+    transform: rotate(60deg);
+  }
+}
+
+.menu-title-short {
+  display: none;
+}
+
+@media (width < 768px) {
+  .menu-title-full {
     display: none;
   }
 
-  @media (width < 768px) {
-    .menu-title-full {
-      display: none;
-    }
-
-    .menu-title-short {
-      display: inline;
-    }
+  .menu-title-short {
+    display: inline;
   }
-
-  li {
-    float: left;
-    list-style: none;
-
-    &:hover {
-      background-color: #222;
-    }
-
-    &.triggerItem {
-      cursor: pointer;
-      margin-left: auto;
-    }
-
-    a {
-      display: block;
-      color: white;
-      text-align: center;
-      padding: 14px 16px;
-      text-decoration: none;
-
-      &:hover:not(.active) {
-        background-color: #111;
-      }
-
-      .active {
-        background-color: $primaryBlue;
-      }
-    }
-  }
-}
-
-.themeLabel {
-  font-size: large;
-}
-
-h1:nth-child(1) {
-  margin-top: 55px;
 }

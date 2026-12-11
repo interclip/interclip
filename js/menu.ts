@@ -1,5 +1,10 @@
 import { alertUser } from "./ui-helpers";
 import { createThemeController } from "./lib/theme";
+import { clipCodeFromInput } from "./lib/clipCode";
+import {
+  getRecentlyMadeClipEntries,
+  removeDataPrompt,
+} from "./lib/recentClips";
 
 // Get the modal
 const settingsModal = document.getElementById(
@@ -12,25 +17,14 @@ const btn = document.getElementById("triggerModal")!;
 // The delete data button
 const removeBtn = document.getElementById("removeData")!;
 
-// Get the toggle checkbox
-const colorSchemePreference = document.getElementById(
-  "slct",
-) as HTMLSelectElement;
+const removeConfirm = document.getElementById(
+  "removeConfirm",
+) as HTMLDetailsElement;
 
 const theme = createThemeController(
-  colorSchemePreference,
+  settingsModal.querySelectorAll<HTMLInputElement>("input[name=theme]"),
   document.getElementById("darkTheme") as HTMLLinkElement,
 );
-
-// Get the system value
-const systemOpt = document.getElementById("systemOption") as HTMLInputElement;
-
-const userAgent = navigator.userAgent.toLowerCase();
-
-const isTablet =
-  /(ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk|(puffin(?!.*(IP|AP|WP))))/.test(
-    userAgent,
-  );
 
 declare global {
   const isAdmin: boolean;
@@ -48,11 +42,6 @@ if (isAdmin) {
 
   adminBar.style.display = localStorage.getItem("adminBarVisible") || "flex";
 }
-
-const isPhone = !isTablet
-  ? "ontouchstart" in document.documentElement &&
-    /mobi/i.test(navigator.userAgent)
-  : false;
 
 function showPaintTimings() {
   if (!isAdmin) {
@@ -100,9 +89,16 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
 
 /* Initialization */
 
-systemOpt.innerText = systemOpt.innerText += ` ${
-  isTablet ? "📱" : isPhone ? "📱" : "💻"
-}`;
+// Count the clips only when asked, so the number is current.
+removeConfirm.addEventListener("toggle", () => {
+  if (!removeConfirm.open) return;
+  document.getElementById("removePrompt")!.textContent = removeDataPrompt(
+    getRecentlyMadeClipEntries().length,
+  );
+});
+settingsModal.addEventListener("close", () => {
+  removeConfirm.open = false;
+});
 
 if (!window["shownConsoleNotice"]) {
   console.log(
@@ -121,23 +117,6 @@ if (!window["shownConsoleNotice"]) {
 }
 
 if (loggedIn && isAdmin) {
-  const userGreeting = document.getElementById("user-greet");
-  const logoutButton = document.getElementById("logout-button");
-
-  if (userGreeting && logoutButton) {
-    userGreeting.addEventListener("focusin", () => {
-      // Shift focus from itself to Log out action button
-      logoutButton.focus();
-      logoutButton.style.display = "inline-block";
-      userGreeting.tabIndex = -1;
-    });
-
-    logoutButton.addEventListener("blur", () => {
-      userGreeting.tabIndex = 0;
-      logoutButton.style.display = ""; // Reset display back to being hidden
-    });
-  }
-
   document.addEventListener("keydown", (e) => {
     if (e.shiftKey && e.key.toLowerCase() === "b") {
       e.preventDefault();
@@ -183,8 +162,18 @@ removeBtn.onclick = () => {
   });
 };
 
-(document.getElementById("settingsControls") as HTMLFieldSetElement).disabled =
-  false;
+// The receive field keeps only the code from a paste, such as " x7Kq2" or a
+// full link. The receive page has no script of its own; the server does the
+// same cleanup when JavaScript is off. This script runs before the form
+// exists, so it listens on the document.
+document.addEventListener("paste", (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement) || field.id !== "code") return;
+  const pasted = event.clipboardData?.getData("text");
+  if (pasted === undefined) return;
+  event.preventDefault();
+  field.value = clipCodeFromInput(pasted);
+});
 
 window.addEventListener("load", () => {
   showPaintTimings();

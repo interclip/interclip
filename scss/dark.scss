@@ -1,29 +1,44 @@
 @import "colors";
+@import "code-input";
 
-body,
-html,
-.select,
-.select::after,
-.slct,
-.full-screen,
-#code {
-  background: $darkBG !important;
-  color: $darkText !important;
+:root {
+  --page-bg: #151515;
+  --page-text: #e4e4e4;
+  --page-muted: #a8a8a8;
+  --page-line: #2e2e2e;
+  --page-link: #56a0fa;
+  --page-tile: #272727;
+  --page-badge-line: #6b6b6b;
+  --header-bg: #262626;
+
+  --card-bg: #1d1d1d;
+  --card-text: #e4e4e4;
+  --card-muted: #a8a8a8;
+  --card-line: #2e2e2e;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.28);
+
+  --soft: #272727;
+  --page-primary: #1169d0;
+  --on-page-primary: #fff;
+  --page-secondary: #272727;
+  --page-secondary-line: transparent;
+  --on-page-secondary: #e4e4e4;
+  --thumb: #3a3a3a;
+  --field-bg: #151515;
+  --field-line: #6b6b6b;
+
+  --accent: #56a0fa;
+  --danger: #ff9a96;
+  --danger-line: rgba(255, 120, 110, 0.45);
+  --glow: rgba(86, 160, 250, 0.28);
+  --focus: #56a0fa;
+
+  color-scheme: dark;
 }
 
-img {
-  filter: grayscale(20%) !important;
-}
-
-.droppable-area {
-  background: #111 !important;
-}
-
-.modal-content,
-.modal-content > p,
-#percentage-bar {
-  background: #373737 !important;
-  color: white !important;
+::selection {
+  background: #1169d0;
+  color: #fff;
 }
 
 .alert {
@@ -34,55 +49,4 @@ img {
   --alert-error: #ff9a96;
 }
 
-.select::after {
-  background: #333 !important;
-}
-
-.closeBtn:hover {
-  color: white !important;
-}
-
-#menu {
-  background: #262626 !important;
-}
-
-body.dragover {
-  background: #3b3b3b !important;
-}
-
-span.input-wrapper {
-  --history-background: #202020;
-  --history-text: #e4e4e4;
-  color: #353535 !important;
-
-  &:focus-within {
-    color: $darkBG !important;
-  }
-}
-
-/* Admin bar */
-body,
-section aside {
-  background: #2a2a2e;
-  color: #fff;
-}
-
-section aside {
-  border: none;
-  box-shadow: none;
-
-  &:hover {
-    box-shadow: none;
-  }
-}
-
-#settingsModal {
-  border-color: #333;
-  background: #202020;
-
-  > .modal-content,
-  > .modal-content > p {
-    background: #202020 !important;
-    color: $darkText !important;
-  }
-}
+@include code-input-boxes("%236b6b6b", html);

@@ -21,13 +21,33 @@ it('accepts only the current unexpired CSRF token', function () {
 
 it('checks CSRF before creating a browser-submitted clip', function () {
     $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/set.php');
+    $check = strpos($controller, "if (!validateCsrfToken(csrfTokenFromRequest())) {\n  \$clipFailure = 'expired';");
+    $create = strpos($controller, 'createClip($url)');
+    $failureExit = strpos($controller, "include ROOT_DIR . '/public/index.php';\n  exit;");
+    $redirect = strpos($controller, "header('Location: ' . ROOT . '/new/' . rawurlencode(\$usr), true, 303);");
 
-    expect(strpos($controller, 'validate();'))
-        ->toBeLessThan(strpos($controller, 'createClip($url)'));
+    expect($check)->toBeInt()
+        ->and($create)->toBeInt()
+        ->and($failureExit)->toBeInt()
+        ->and($redirect)->toBeInt()
+        ->and($check)->toBeLessThan($create)
+        ->and($failureExit)->toBeLessThan($redirect)
+        ->and($controller)->not()->toContain('<!DOCTYPE html>');
+});
+
+it('checks CSRF before looking up a browser-submitted code', function () {
+    $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/get.php');
+    $check = strpos($controller, "if (!validateCsrfToken(csrfTokenFromRequest())) {\n  // The form is shown again with a fresh token and the code kept.\n  \$lookupError = 'expired';");
+    $lookup = strpos($controller, 'lookupClipUrl($user_code)');
+
+    expect($check)->toBeInt()
+        ->and($lookup)->toBeInt()
+        ->and($check)->toBeLessThan($lookup)
+        ->and(substr_count($controller, 'lookupClipUrl('))->toBe(1);
 });
 
 it('sets browser clip error statuses before rendering output', function () {
-    foreach (['set.php', 'get.php'] as $controllerName) {
+    foreach (['get.php'] as $controllerName) {
         $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/' . $controllerName);
         expect(strpos($controller, 'http_response_code('))->toBeLessThan(strpos($controller, '<!DOCTYPE html>'));
     }
@@ -183,7 +203,7 @@ it('keeps the historical clip total and browser history lifetime semantics', fun
 
     expect($aboutPage)->toContain('SELECT COALESCE(MAX(id), 0) AS clip_count FROM userurl')
         ->and($aboutPage)->toContain("getRedis('total-clip-count-v1')")
-        ->and($aboutPage)->toContain('Total clips made:')
+        ->and($aboutPage)->toContain('<dt>Total clips made</dt>')
         ->and($indexScript)->toContain('from "./lib/recentClips"')
         ->and($resultScript)->toContain('from "./lib/recentClips"')
         ->and($recentClips)->toContain('2 * 24 * 60 * 60 * 1000');
@@ -205,15 +225,20 @@ it('keeps storage credentials out of the browser and pins the upload host in CSP
         ->and($menu)->not()->toContain('FILES_ACCESS_KEY_ID');
 });
 
+it('keeps the receive page free of JavaScript', function () {
+    $receivePage = file_get_contents(dirname(__DIR__, 2) . '/public/receive.php');
+
+    expect($receivePage)->not()->toMatch('/<script\\b/i');
+});
+
 it('keeps application scripts out of Cloudflare Rocket Loader', function () {
     $scriptFiles = [
         'includes/menu.php',
         'public/admin.php',
         'public/core/get.php',
-        'public/core/set.php',
+        'public/new.php',
         'public/file.php',
         'public/index.php',
-        'public/receive.php',
     ];
 
     foreach ($scriptFiles as $scriptFile) {

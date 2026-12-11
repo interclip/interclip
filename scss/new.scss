@@ -1,105 +1,118 @@
 @import "globals";
 
-#fullscreen {
-  width: 100%;
-  height: 100%;
-  display: table;
-  background-size: cover;
+.created-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  max-width: 680px;
+  padding: 32px;
 
-  .fullscreen-content {
-    display: table-cell;
-    text-align: center;
-    vertical-align: middle;
-    max-width: 90vw !important;
-
-    .title {
-      display: block;
-      width: 55%;
-      padding-bottom: 20px;
-      padding-top: 2px;
-      margin: 0 auto;
-      border-radius: 20px;
-      color: #fff;
-
-      h1 {
-        font-size: 3em;
-        margin: 5px 0;
-      }
-
-      p {
-        font-size: 2em;
-      }
-    }
+  @media (max-width: 480px) {
+    gap: 16px;
+    padding: 20px;
   }
 }
 
-h1 a {
-  text-decoration: none;
-  color: white;
+.created-details {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
 
-  &.errheader {
-    animation-name: tada;
-    animation-duration: 4000ms;
-    animation-iteration-count: infinite;
-    animation-timing-function: linear;
+  @media (max-width: 480px) {
+    gap: 10px;
   }
 }
 
-#qrcode {
-  margin-top: 35px;
-  width: auto;
-  max-width: 100%;
-  height: auto;
+.created-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
 }
 
-#codeSection {
+.created-check {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
 
-  svg {
-    transition: color 200ms;
-    color: #e2e2e2;
-    cursor: pointer;
-    width: 3rem;
+.created-url {
+  margin: 0;
+  font-size: 14px;
+  color: var(--card-muted);
+  overflow-wrap: anywhere;
 
-    &:hover {
-      color: white;
+  .page-intro & {
+    color: var(--page-muted);
+  }
+}
+
+.created-code {
+  margin: 0;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+
+  @media (max-width: 480px) {
+    font-size: 52px;
+  }
+}
+
+.created-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.created-qr {
+  flex: 0 1 auto;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  figcaption {
+    font-size: 13px;
+    color: var(--card-muted);
+  }
+}
+
+/* The QR code stays dark on white in both themes so scanners can read it. */
+.created-qr-frame {
+  padding: 4px;
+  border: 1px solid var(--card-line);
+  border-radius: 13px;
+  background: #fff;
+  color: #151515;
+  line-height: 0;
+
+  #qrcode {
+    width: 200px;
+    height: 200px;
+
+    @media (max-width: 480px) {
+      width: 136px;
+      height: 136px;
     }
   }
 }
 
-@keyframes tada {
-  from {
-    transform: scale3d(1, 1, 1);
-  }
+.page-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--page-muted);
 
-  10%,
-  20% {
-    transform: scale3d(0.9, 0.9, 0.9) rotate3d(0, 0, 1, -3deg);
+  a {
+    color: var(--page-text);
   }
-
-  30%,
-  50%,
-  70%,
-  90% {
-    transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg);
-  }
-
-  40%,
-  60%,
-  80% {
-    transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg);
-  }
-
-  to {
-    transform: scale3d(1, 1, 1);
-  }
-}
-
-span.url {
-  display: block;
-  text-overflow: ellipsis !important;
-  overflow: hidden !important;
 }

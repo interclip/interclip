@@ -3,10 +3,52 @@
 include_once __DIR__ . '/redis.php';
 include_once __DIR__ . '/../lib/security.php';
 
+/**
+ * Lets a page render its own response when a limit is hit. The handler gets
+ * the status and Retry-After seconds and must not return.
+ */
+function onRateLimited(?callable $handler): void
+{
+    $GLOBALS['rateLimitHandler'] = $handler;
+}
+
+/**
+ * Runs $work and returns [result, null], or [null, [status, retryAfter]] when it
+ * hits a rate limit, so the page can explain the wait instead of exiting.
+ *
+ * @return array{0: mixed, 1: array{0: int, 1: int}|null}
+ */
+function withRateLimitCaught(callable $work): array
+{
+    $limited = null;
+    onRateLimited(function (int $status, int $retryAfter) use (&$limited): never {
+        $limited = [$status, $retryAfter];
+        throw new RuntimeException('Rate limited.');
+    });
+
+    try {
+        return [$work(), null];
+    } catch (RuntimeException $exception) {
+        if ($limited === null) {
+            throw $exception;
+        }
+        return [null, $limited];
+    } finally {
+        onRateLimited(null);
+    }
+}
+
 function abortRateLimitedRequest(int $status, int $retryAfter, string $message): never
 {
+    $retryAfter = max(1, $retryAfter);
     http_response_code($status);
-    header('Retry-After: ' . max(1, $retryAfter));
+    header('Retry-After: ' . $retryAfter);
+
+    $handler = $GLOBALS['rateLimitHandler'] ?? null;
+    if ($handler !== null) {
+        $handler($status, $retryAfter);
+        exit;
+    }
 
     $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
     $apiPrefix = (ROOT === '' ? '' : ROOT) . '/api/';

@@ -1,7 +1,9 @@
 import {
   array,
   int,
+  maxLength,
   object,
+  optional,
   regex,
   string,
   unknown as unknownSchema,
@@ -11,11 +13,14 @@ import type { infer as Infer } from "zod/mini";
 const RECENT_CLIPS_KEY = "recentClips";
 const RECENT_CLIP_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 const MAX_RECENT_CLIPS = 6;
+const MAX_LABEL_LENGTH = 300;
 
 const clipCodeSchema = string().check(regex(/^[A-Za-z0-9]{5}$/));
 const recentClipSchema = object({
   code: clipCodeSchema,
   expiresAt: int(),
+  // What the clip points to, as shown in the list. Older entries have none.
+  label: optional(string().check(maxLength(MAX_LABEL_LENGTH))),
 });
 const storedRecentClipsSchema = array(unknownSchema());
 
@@ -86,7 +91,11 @@ export const getRecentlyMadeClipEntries = (): RecentClip[] => {
   }
 };
 
-export const rememberClip = (clipCode: string) => {
+export const rememberClip = (
+  clipCode: string,
+  label = "",
+  expiresAt = Date.now() + RECENT_CLIP_TTL_MS,
+) => {
   if (!isClipCode(clipCode)) return;
 
   const recentClips = getRecentlyMadeClipEntries().filter(
@@ -94,7 +103,8 @@ export const rememberClip = (clipCode: string) => {
   );
   recentClips.unshift({
     code: clipCode,
-    expiresAt: Date.now() + RECENT_CLIP_TTL_MS,
+    expiresAt,
+    label: label.slice(0, MAX_LABEL_LENGTH),
   });
 
   try {
@@ -106,3 +116,17 @@ export const rememberClip = (clipCode: string) => {
     // History is optional when session storage is unavailable.
   }
 };
+
+const HOUR_MS = 60 * 60 * 1000;
+
+export const formatTimeLeft = (expiresAt: number, now = Date.now()) => {
+  const remaining = Math.max(expiresAt - now, 0);
+  if (remaining >= HOUR_MS) return `${Math.floor(remaining / HOUR_MS)} h left`;
+  return `${Math.max(Math.ceil(remaining / 60_000), 1)} min left`;
+};
+
+/** The question shown before "Remove all data" in the settings dialog. */
+export const removeDataPrompt = (clipCount: number) =>
+  clipCount === 0
+    ? "Remove your settings?"
+    : `Remove ${clipCount} recent ${clipCount === 1 ? "clip" : "clips"} and your settings?`;

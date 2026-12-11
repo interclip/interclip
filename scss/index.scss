@@ -1,120 +1,114 @@
 @import "colors";
-@import "progressbar";
-@import "copy";
+@import "upload-dialog";
+@import "drop-overlay";
 @import "globals";
-@import "mobile";
-@import "fileModal";
 
-input::placeholder {
-  color: #555;
-}
+/* Desktop: the submit button sits inside the field. Phone: it drops below. */
+.clip-form {
+  display: grid;
+  gap: 12px;
 
-span.input-wrapper {
-  display: inline-block;
-  position: relative;
-  color: $lighterBlue;
-  transition: color 200ms;
-
-  &:focus-within {
-    color: $primaryBlue;
+  > .field,
+  > .button {
+    grid-area: 1 / 1;
   }
 
-  select {
-    min-width: 10em;
-    max-width: 100%;
-    padding: 0.4em 0.5em;
-    font: inherit;
-    border: 1px solid #888;
-    border-radius: 0.4em;
-    background: var(--history-background, #fff);
-    color: var(--history-text, #222);
-    z-index: 1;
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    right: 3%;
+  > .field {
+    padding-right: 140px;
   }
 
-  .square {
-    box-sizing: border-box;
-    padding: 0 3.5rem 0 10px;
-    width: 45rem;
-    max-width: 90vw;
-    height: 3.2rem;
-    font-size: 16px;
-    font-weight: 400;
-    outline: 0;
-    border: 4px solid #fff;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-    border-radius: 60px;
-    color: black;
-    background: white;
+  > .button {
+    justify-self: end;
+    align-self: center;
+    margin-right: 8px;
   }
 
-  .history-button {
-    cursor: pointer;
-    position: absolute;
-    top: 50%;
-    right: 0.5rem;
-    transform: translateY(-50%);
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
+  @media (max-width: 480px) {
+    > .field {
+      padding-right: 7px;
+    }
 
-    &:focus-visible {
-      outline: 2px solid $primaryBlue;
+    > .button {
+      grid-area: 2 / 1;
+      justify-self: stretch;
+      height: 48px;
+      margin-right: 0;
     }
   }
 }
 
-.hidden {
-  visibility: hidden;
-}
-
-main {
-  height: 100%;
-  margin-top: 30vh;
-  width: 100%;
+.clip-hint {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--card-muted);
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.recent-clips {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-line);
+
+  h2 {
+    margin: 0 10px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--card-muted);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.card .recent-clip {
+  display: flex;
   align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--card-text);
+  text-decoration: none;
+  transition: background-color 180ms ease;
+
+  &:hover {
+    background-color: var(--soft);
+  }
+
+  svg {
+    flex: none;
+    color: var(--card-muted);
+  }
 }
 
-main h2 {
-  font-size: 3em;
-  text-align: center;
+.recent-clip-code {
+  font-size: 15px;
+  letter-spacing: 0.04em;
 }
 
-.droppable-area {
-  color: #000;
-  text-align: center;
-  position: absolute;
-  top: 10vh;
-  left: 0;
-  height: 90vh;
-  width: 100vw;
-  z-index: -5;
+.recent-clip-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--card-muted);
 }
 
-.code {
-  font-size: 3rem;
-}
-
-.modal img {
-  margin: auto;
-}
-
-.modal {
-  max-height: 100vh;
-  display: none;
-  text-align: center;
-}
-
-.copy {
-  display: none;
+.recent-clip-time {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--card-muted);
 }

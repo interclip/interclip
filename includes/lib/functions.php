@@ -130,3 +130,170 @@ function getOSInformation()
 
     return array_combine($listIds, $listVal);
 }
+
+/**
+ * Returns the menu page key that should be marked as current for a request path.
+ */
+function currentMenuPage(string $requestUri, string $root): ?string
+{
+    $path = parse_url($requestUri, PHP_URL_PATH);
+    if (!is_string($path)) {
+        return null;
+    }
+
+    if ($root !== '') {
+        if ($path !== $root && !str_starts_with($path, $root . '/')) {
+            return null;
+        }
+        $path = substr($path, strlen($root));
+    }
+
+    $routes = [
+        '' => 'clip',
+        'set' => 'clip',
+        'file' => 'file',
+        'receive' => 'receive',
+        'get' => 'receive',
+        'about' => 'about',
+        'admin' => 'admin',
+    ];
+
+    return $routes[trim($path, '/')] ?? null;
+}
+
+/**
+ * How a retrieved clip is shown: its host and a short label without the
+ * http(s) scheme or trailing slash, or the decoded file name for uploads.
+ *
+ * @return array{kind: 'link'|'file', host: string, label: string}
+ */
+function describeClipUrl(string $url): array
+{
+    $host = (string) parse_url($url, PHP_URL_HOST);
+    $label = rtrim((string) preg_replace('#^https?://#i', '', $url), '/');
+
+    if ($host === 'files.interclip.app') {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $fileName = rawurldecode(basename($path));
+        if ($fileName !== '') {
+            return ['kind' => 'file', 'host' => $host, 'label' => $fileName];
+        }
+    }
+
+    return ['kind' => 'link', 'host' => $host, 'label' => $label];
+}
+
+/**
+ * The clip code in what was typed or pasted into the receive field: spaces are
+ * dropped, and a full link such as interclip.app/x7Kq2 gives its last path part.
+ * The result still needs isValidClipCode().
+ */
+function clipCodeFromInput(string $input): string
+{
+    $input = (string) preg_replace('/\s+/u', '', $input);
+    if (!str_contains($input, '/')) {
+        return $input;
+    }
+
+    $path = (string) preg_replace('/[?#].*\z/s', '', $input);
+    $parts = explode('/', rtrim($path, '/'));
+    return (string) end($parts);
+}
+
+/**
+ * Adds https:// when the input starts with a host (name.tld, localhost or an
+ * IP, optionally with a port), so "youtu.be/x" works. Anything else is left
+ * for URL validation to accept or reject.
+ */
+function withDefaultScheme(string $input): string
+{
+    $input = trim($input);
+    $host = '#^(?:localhost|(?:[a-z0-9-]+\.)+[a-z0-9-]+)(?::\d+)?(?:[/?\#]|$)#i';
+
+    return preg_match($host, $input) === 1 ? 'https://' . $input : $input;
+}
+
+/**
+ * The message under the receive field for a failed lookup, as HTML. Empty when
+ * nothing went wrong.
+ */
+function receiveFormError(string $reason, string $code, int $retryAfter = 0): string
+{
+    return match ($reason) {
+        'busy' => 'Too many lookups in a short time. Try again in ' . $retryAfter
+            . ($retryAfter === 1 ? ' second.' : ' seconds.'),
+        'unavailable' => 'Codes can’t be looked up right now. Try again in a moment.',
+        'missing' => 'Enter the 5-character code.',
+        'invalid' => 'Codes are 5 letters or digits.',
+        'missing-clip' => 'No clip found for <b class="mono">' . escapeHtml($code)
+            . '</b>. Check the characters. Codes expire after 48 hours.',
+        'expired' => 'This page was open for a while, so nothing was looked up. Press <b>Retrieve</b> again.',
+        default => '',
+    };
+}
+
+/**
+ * The home page's link box can be filled from ?link=, used by the upload
+ * dialog's "Create code" when the page it was on had expired. The clip is only
+ * made when the visitor presses Create clip.
+ */
+function prefilledClipInput(array $query): string
+{
+    $link = $query['link'] ?? '';
+    return is_string($link) ? substr(trim($link), 0, 2048) : '';
+}
+
+/**
+ * How long a clip has left, for its result page. Times are Unix microseconds.
+ */
+function clipExpiryText(?int $expiresAt, int $now): string
+{
+    if ($expiresAt === null) {
+        return 'Does not expire';
+    }
+
+    $minutes = max(1, (int) round(($expiresAt - $now) / 60_000_000));
+    if ($minutes < 60) {
+        return 'Expires in ' . $minutes . ($minutes === 1 ? ' minute' : ' minutes');
+    }
+
+    $hours = (int) round(($expiresAt - $now) / 3_600_000_000);
+    return 'Expires in ' . $hours . ($hours === 1 ? ' hour' : ' hours');
+}
+
+/** The message shown under the link field when creating a clip fails (HTML). */
+function clipFormError(string $reason, int $retryAfter = 0): string
+{
+    return match ($reason) {
+        'missing' => 'Paste a link first.',
+        'not-link' => 'That doesn’t look like a link.',
+        'expired' => 'This page was open for a while, so nothing was saved. Press <b>Create clip</b> again.',
+        'busy' => 'Too many clips in a short time. Try again in '
+            . $retryAfter . ($retryAfter === 1 ? ' second.' : ' seconds.'),
+        default => 'Couldn’t save your link. It’s still in the box, so try again.',
+    };
+}
+
+/**
+ * Title and one-line explanation for an error page.
+ *
+ * @return array{0: string, 1: string}
+ */
+function errorPageCopy(int $status): array
+{
+    [$title, $message] = match ($status) {
+        400 => ['Bad request', 'The request couldn’t be understood.'],
+        401 => ['Sign-in failed', 'That sign-in didn’t work.'],
+        403 => ['Access denied', 'You don’t have access to this page.'],
+        404 => ['Page not found', 'Nothing lives at this address.'],
+        405 => ['Method not allowed', 'This page can’t handle that kind of request.'],
+        408 => ['Request timed out', 'The server waited too long for the request.'],
+        414 => ['Address too long', 'The address is longer than the server accepts.'],
+        500 => ['Something went wrong', 'The server ran into an unexpected problem.'],
+        502 => ['Bad gateway', 'An upstream server sent an invalid response.'],
+        504 => ['Gateway timeout', 'An upstream server took too long to respond.'],
+        default => ['Something went wrong', 'An unexpected error occurred.'],
+    };
+
+    return [$title, "$message Error $status."];
+}
