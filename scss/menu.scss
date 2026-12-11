@@ -23,6 +23,10 @@
     gap: 0;
     padding: 0 8px;
   }
+
+  @media (max-width: 359px) {
+    padding: 0 4px;
+  }
 }
 
 .nav-link {
@@ -61,6 +65,11 @@
   @media (max-width: 480px) {
     height: 44px;
     padding: 0 11px;
+  }
+
+  // Five links and the gear (with Admin) still fit a 320px screen.
+  @media (max-width: 359px) {
+    padding: 0 7px;
   }
 }
 
