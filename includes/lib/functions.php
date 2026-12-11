@@ -184,6 +184,23 @@ function describeClipUrl(string $url): array
 }
 
 /**
+ * The clip code in what was typed or pasted into the receive field: spaces are
+ * dropped, and a full link such as interclip.app/x7Kq2 gives its last path part.
+ * The result still needs isValidClipCode().
+ */
+function clipCodeFromInput(string $input): string
+{
+    $input = (string) preg_replace('/\s+/u', '', $input);
+    if (!str_contains($input, '/')) {
+        return $input;
+    }
+
+    $path = (string) preg_replace('/[?#].*\z/s', '', $input);
+    $parts = explode('/', rtrim($path, '/'));
+    return (string) end($parts);
+}
+
+/**
  * Adds https:// when the input starts with a host (name.tld, localhost or an
  * IP, optionally with a port), so "youtu.be/x" works. Anything else is left
  * for URL validation to accept or reject.

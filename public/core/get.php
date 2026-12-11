@@ -8,7 +8,7 @@ include_once 'includes/lib/upload.php';
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 validate();
 
-$user_code = isset($_POST['user']) && is_string($_POST['user']) ? trim($_POST['user']) : '';
+$user_code = isset($_POST['user']) && is_string($_POST['user']) ? clipCodeFromInput($_POST['user']) : '';
 $lookupError = '';
 $url = null;
 if ($user_code === '') {
