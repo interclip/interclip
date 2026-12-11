@@ -33,46 +33,59 @@ if ($url === null) {
 </head>
 
 <body>
+  <a class="skip-link" href="#maincontent">Skip to main</a>
   <?php
   include_once "includes/menu.php";
   ?>
 
-  <div id="fullscreen">
-    <div class="fullscreen-content">
-
-      <div class="title">
+  <main id="maincontent" class="page rise">
+    <?php if ($url !== null && $err === '') : ?>
+      <?php $clipLink = rtrim((string) $_ENV['APP_URL'], '/') . ROOT . '/' . $usr; ?>
+      <h1 class="visually-hidden">Your clip is ready</h1>
+      <div class="card created-card">
+        <div class="created-details">
+          <div class="created-status">
+            <span class="created-check">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </span>
+            Clip saved
+          </div>
+          <p class="created-url"><?php echo escapeHtml($url) ?></p>
+          <p class="created-code mono" aria-label="Clip code <?php echo escapeHtml(implode(' ', str_split($usr))) ?>"><?php echo escapeHtml($usr) ?></p>
+          <div class="created-actions js-only">
+            <button type="button" class="button button--primary button--large" data-copy="<?php echo escapeHtml($usr) ?>">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v11H9z M5 15V4h10"></path></svg>
+              Copy code
+            </button>
+            <button type="button" class="button button--large" data-copy="<?php echo escapeHtml($clipLink) ?>">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v11H9z M5 15V4h10"></path></svg>
+              Copy link
+            </button>
+          </div>
+        </div>
+        <figure class="created-qr">
+          <div class="created-qr-frame"><?php echo renderClipQrCode($clipLink); ?></div>
+          <figcaption>Scan to open</figcaption>
+        </figure>
+      </div>
+      <p class="page-note">Expires within 48 hours · <a href="<?php echo ROOT ?>/">Clip another link</a></p>
+      <script data-cfasync="false" nonce="<?php echo escapeHtml(cspNonce()) ?>">
+        const code = <?php echo json_encode($usr, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+      </script>
+      <script data-cfasync="false" src="<?php echo ROOT ?>/out/new.js?v=<?php echo filemtime(ROOT_DIR . '/out/new.js'); ?>"></script>
+    <?php else : ?>
+      <div class="page-intro">
+        <h1>Couldn't create a clip</h1>
         <?php if ($url === null) : ?>
-          <h1 class="errheader">
-            <span>4</span>&nbsp;
-            <span>0</span>&nbsp;
-            <span>0</span>
-          </h1>
-          <br>
-          <span id="errcode">
-            bad request
-          </span>
+          <p>No link was supplied.</p>
         <?php else : ?>
-          <?php if ($err === "") : ?>
-            <p><span id="url" class="url"><?php echo escapeHtml($url) ?></span><br><br> was saved as</p>
-            <div id="codeSection">
-              <h1 class="mono"><?php echo escapeHtml($usr) ?></h1>
-              <span tabindex="0" id="copyCode">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3. org/2000/svg">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
-                </svg>
-              </span>
-            </div>
-            <?php echo renderClipQrCode(rtrim((string) $_ENV['APP_URL'], '/') . ROOT . '/' . $usr); ?>
-            <script data-cfasync="false" nonce="<?php echo escapeHtml(cspNonce()) ?>">
-              const code = <?php echo json_encode($usr, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-            </script>
-            <script data-cfasync="false" src="<?php echo ROOT ?>/out/new.js?v=<?php echo filemtime(ROOT_DIR . '/out/new.js'); ?>"></script>
-          <?php else : ?>
-            <p><span id="url" class="url"><?php echo escapeHtml($url) ?></span><br></p>
-            <h1 class="mono"><?php echo escapeHtml($err) ?></h1>
-          <?php endif; ?>
-
+          <p><?php echo escapeHtml(ucfirst(rtrim($err, '.'))) ?>.</p>
+          <p class="created-url"><?php echo escapeHtml($url) ?></p>
         <?php endif; ?>
       </div>
-    </div>
+      <a class="button button--primary button--large" href="<?php echo ROOT ?>/">Try again</a>
+    <?php endif; ?>
+  </main>
 </body>
+
+</html>
