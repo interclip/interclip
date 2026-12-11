@@ -58,12 +58,10 @@ if (is_string($cachedContributors)) {
     <?php
     include "includes/menu.php";
     ?>
-    <main id="maincontent">
+    <main id="maincontent" class="prose rise">
         <h1>About Interclip</h1>
-        <section id="about">
-            <h2>
-                What is Interclip?
-            </h2>
+        <section>
+            <h2>What is Interclip?</h2>
             <p>
                 Interclip is a handy-dandy clipboard sharing tool to share URLs between devices and users. Think of it like a URL shortener, but temporary (and personal, if you want it to be).
             </p>
@@ -74,51 +72,43 @@ if (is_string($cachedContributors)) {
                 We collect no personal data, but do store the URLs and files you share for a limited time: clip codes expire after 48 hours, and file uploads get deleted after 5 days. If you like legalese, you can read our <a href="<?php echo ROOT ?>/privacy/">privacy policy</a>.
             </p>
         </section>
-        <section id="libs">
-            <h2>
-                Interclip's code
-            </h2>
+        <section>
+            <h2>Interclip's code</h2>
             <p>
                 Interclip's code is published on
                 <a href="https://github.com/interclip/interclip" target="_blank" rel="noopener noreferrer">GitHub</a>.
                 The project is mostly written in PHP and Typescript with a MySQL Database powering it all.
             </p>
         </section>
-        <section id="facts">
-            <h2>
-                Facts about Interclip
-            </h2>
-            <ul class="facts">
-                <li>
-                    Latest release: <?php echo escapeHtml($release !== '' ? $release : 'unknown'); ?>
-                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/interclip/interclip/releases/tag/<?php echo escapeHtml(rawurlencode($release)); ?>">
-                        (changelog)
-                    </a>
-                </li>
-                <li>
-                    Total clips made:
-                    <?php echo $count === null ? 'unavailable' : escapeHtml((string) $count); ?>
-                </li>
-            </ul>
+        <section>
+            <h2>Facts about Interclip</h2>
+            <dl class="facts">
+                <div>
+                    <dt>Latest release</dt>
+                    <dd><?php echo escapeHtml($release !== '' ? $release : 'Unknown'); ?></dd>
+                </div>
+                <div>
+                    <dt>Total clips made</dt>
+                    <dd><?php echo $count === null ? 'Unavailable' : escapeHtml(number_format($count)); ?></dd>
+                </div>
+            </dl>
+            <?php if ($release !== '') : ?>
+                <a class="changelog" target="_blank" rel="noopener noreferrer" href="https://github.com/interclip/interclip/releases/tag/<?php echo escapeHtml(rawurlencode($release)); ?>">Read the changelog</a>
+            <?php endif; ?>
         </section>
+        <?php if ($contributors !== []) : ?>
+            <section class="made-by">
+                <span>Made with ❤️ by</span>
+                <div class="avatar-stack">
+                    <?php foreach ($contributors as $contributor) : ?>
+                        <a href="https://github.com/<?php echo escapeHtml(rawurlencode((string) $contributor)); ?>" target="_blank" rel="noopener noreferrer">
+                            <img src="https://images.weserv.nl/?url=https://github.com/<?php echo escapeHtml(rawurlencode((string) $contributor)); ?>.png&amp;w=30&amp;output=webp" class="avatar" alt="<?php echo escapeHtml($contributor); ?>">
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
     </main>
-
-    <?php if ($contributors !== []) : ?>
-    <footer class="madeBy">
-        <p> made with ❤️ by &nbsp;</p>
-        <div class="avatar-stack">
-            <?php foreach ($contributors as $contributor) : ?>
-                <a href="https://github.com/<?php echo escapeHtml(rawurlencode((string) $contributor)); ?>" target="_blank" rel="noopener noreferrer">
-                    <img src="https://images.weserv.nl/?url=https://github.com/<?php echo escapeHtml(rawurlencode((string) $contributor)); ?>.png&amp;w=30&amp;output=webp" class="avatar" alt="<?php echo escapeHtml($contributor); ?>">
-                </a>
-            <?php endforeach; ?>
-        </div>
-        </div>
-
-    </footer>
-    <?php endif; ?>
-
-
 </body>
 
 </html>

@@ -189,7 +189,7 @@ it('keeps the historical clip total and browser history lifetime semantics', fun
 
     expect($aboutPage)->toContain('SELECT COALESCE(MAX(id), 0) AS clip_count FROM userurl')
         ->and($aboutPage)->toContain("getRedis('total-clip-count-v1')")
-        ->and($aboutPage)->toContain('Total clips made:')
+        ->and($aboutPage)->toContain('<dt>Total clips made</dt>')
         ->and($indexScript)->toContain('from "./lib/recentClips"')
         ->and($resultScript)->toContain('from "./lib/recentClips"')
         ->and($recentClips)->toContain('2 * 24 * 60 * 60 * 1000');
