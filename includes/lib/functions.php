@@ -182,3 +182,16 @@ function describeClipUrl(string $url): array
 
     return ['kind' => 'link', 'host' => $host, 'label' => $label];
 }
+
+/**
+ * Adds https:// when the input starts with a host (name.tld, localhost or an
+ * IP, optionally with a port), so "youtu.be/x" works. Anything else is left
+ * for URL validation to accept or reject.
+ */
+function withDefaultScheme(string $input): string
+{
+    $input = trim($input);
+    $host = '#^(?:localhost|(?:[a-z0-9-]+\.)+[a-z0-9-]+)(?::\d+)?(?:[/?\#]|$)#i';
+
+    return preg_match($host, $input) === 1 ? 'https://' . $input : $input;
+}

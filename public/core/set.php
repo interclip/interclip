@@ -15,6 +15,7 @@ if ($url === null) {
   http_response_code(400);
 } else {
   include_once "includes/components/new.php";
+  $url = withDefaultScheme($url);
   [$usr, $err] = createClip($url);
   if ($err !== '' || $usr === null) {
     http_response_code($err === 'invalid URL specified' ? 400 : 503);
