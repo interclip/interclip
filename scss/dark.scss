@@ -36,6 +36,11 @@
   color-scheme: dark;
 }
 
+::selection {
+  background: #1169d0;
+  color: #fff;
+}
+
 .alert {
   --alert-background: #202020;
   --alert-text: #e4e4e4;

@@ -12,12 +12,16 @@
   top: 0;
 }
 
+// Light theme: white on the blue page, blue on white cards and fields.
+// dark.scss makes the page selection blue as well.
 ::selection {
-  color: black;
-  background: white;
+  background: #fff;
+  color: #1169d0;
 }
 
-input::selection {
-  color: white;
-  background: #157efb;
+.card ::selection,
+input::selection,
+textarea::selection {
+  background: #1169d0;
+  color: #fff;
 }
