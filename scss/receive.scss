@@ -67,6 +67,18 @@
       letter-spacing: calc(60px - 1ch);
     }
   }
+
+  @media (max-width: 359px) {
+    width: 244px;
+
+    input {
+      width: 278px;
+      height: 56px;
+      padding-left: calc(22px - 0.5ch);
+      font-size: 26px;
+      letter-spacing: calc(50px - 1ch);
+    }
+  }
 }
 
 @include code-input-boxes("%23858585");

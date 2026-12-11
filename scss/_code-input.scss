@@ -26,6 +26,14 @@
         background-image: code-boxes(292, 64, 50, 60, "%231169d0");
       }
     }
+
+    @media (max-width: 359px) {
+      background-image: code-boxes(244, 56, 42, 50, $stroke);
+
+      &:focus {
+        background-image: code-boxes(244, 56, 42, 50, "%231169d0");
+      }
+    }
   }
 }
 
@@ -37,6 +45,10 @@
 
     @media (max-width: 480px) {
       background-image: code-boxes(292, 64, 50, 60, $stroke);
+    }
+
+    @media (max-width: 359px) {
+      background-image: code-boxes(244, 56, 42, 50, $stroke);
     }
   }
 }
