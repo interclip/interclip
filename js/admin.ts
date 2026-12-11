@@ -16,5 +16,8 @@ if (filesSpan && filesSizeSpan) {
     filesSpan.textContent = files;
     filesSizeSpan.textContent = size;
     if (average) filesSizeSpan.title = average;
+    filesSpan.classList.toggle("is-muted", !stats);
+    filesSizeSpan.classList.toggle("is-muted", !stats);
+    document.getElementById("filesNote")!.hidden = !!stats;
   });
 }

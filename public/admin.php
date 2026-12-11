@@ -36,6 +36,15 @@ if ($isStaff) {
     }
     $runtimeUser = get_current_user() ?: 'n/a';
 
+    $diskTotal = disk_total_space('/');
+    $diskFree = disk_free_space('/');
+    $diskUsedPercent = null;
+    $storage = 'n/a';
+    if (is_float($diskTotal) && is_float($diskFree) && $diskTotal > 0) {
+        $storage = formatBytes($diskTotal - $diskFree) . ' of ' . formatBytes($diskTotal);
+        $diskUsedPercent = (int) round(($diskTotal - $diskFree) / $diskTotal * 100);
+    }
+
     $sqlquery = "SELECT COUNT(*) AS clip_count FROM userurl";
     $result = $conn->query($sqlquery);
     $count = 0;
@@ -54,6 +63,12 @@ if ($isStaff) {
     $totalLinesQuery->execute();
     $totalLines = (int) ($totalLinesQuery->get_result()->fetch_assoc()['total_rows'] ?? 0);
 }
+
+/** One dashboard row. Missing values are shown muted. */
+$statRow = function (string $label, string $value, string $extra = ''): string {
+    $muted = in_array($value, ['n/a', 'Unknown', 'Unavailable'], true) ? ' class="is-muted"' : '';
+    return '<div><dt>' . escapeHtml($label) . '</dt><dd' . $muted . '>' . escapeHtml($value) . '</dd>' . $extra . '</div>';
+};
 ?>
 
 <!DOCTYPE html>
@@ -86,43 +101,44 @@ if ($isStaff) {
             </div>
             <div class="admin-grid">
                 <section class="card admin-card" aria-labelledby="files-title">
-                    <h2 id="files-title">Interclip files</h2>
+                    <h2 id="files-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5"/></svg>Interclip files</h2>
                     <dl class="admin-stats">
-                        <div><dt>Total files</dt><dd><span id="files">–</span></dd></div>
-                        <div><dt>Total size</dt><dd><span id="filesize">–</span></dd></div>
+                        <div><dt>Total files</dt><dd id="files">–</dd></div>
+                        <div><dt>Total size</dt><dd id="filesize">–</dd></div>
                     </dl>
+                    <p class="admin-note" id="filesNote" hidden>File statistics could not be read on this server.</p>
                 </section>
                 <section class="card admin-card" aria-labelledby="server-title">
-                    <h2 id="server-title">Server metrics</h2>
+                    <h2 id="server-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v6H4z M4 14h16v6H4z M7 7h.5 M7 17h.5"/></svg>Server metrics</h2>
                     <dl class="admin-stats">
-                        <div><dt>Server load</dt><dd><?php echo escapeHtml($systemLoad) ?></dd></div>
-                        <div><dt>Storage</dt><dd><?php echo formatBytes(disk_total_space('/') - disk_free_space('/')) . ' of ' . formatBytes(disk_total_space('/')) ?></dd></div>
-                        <div><dt>Uptime</dt><dd><?php echo escapeHtml($uptime) ?></dd></div>
+                        <?php echo $statRow('Storage', $storage, $diskUsedPercent === null ? '' : '<div class="admin-meter" role="meter" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $diskUsedPercent . '"><span style="width: ' . $diskUsedPercent . '%"></span></div>') ?>
+                        <?php echo $statRow('Server load', $systemLoad) ?>
+                        <?php echo $statRow('Uptime', $uptime) ?>
                     </dl>
                 </section>
                 <section class="card admin-card" aria-labelledby="runtime-title">
-                    <h2 id="runtime-title">Runtime details</h2>
+                    <h2 id="runtime-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6"/></svg>Runtime details</h2>
                     <dl class="admin-stats">
-                        <div><dt>Used memory</dt><dd><?php echo formatBytes(memory_get_usage()) ?></dd></div>
-                        <div><dt>PHP version</dt><dd><?php echo escapeHtml(phpversion()) ?></dd></div>
-                        <div><dt>MySQL version</dt><dd><?php echo escapeHtml($mysqlVer) ?></dd></div>
-                        <div><dt>Running as</dt><dd><?php echo escapeHtml($runtimeUser) ?></dd></div>
+                        <?php echo $statRow('PHP', phpversion()) ?>
+                        <?php echo $statRow('MySQL', $mysqlVer) ?>
+                        <?php echo $statRow('Used memory', formatBytes(memory_get_usage())) ?>
+                        <?php echo $statRow('Running as', $runtimeUser) ?>
                     </dl>
                 </section>
-                <section class="card admin-card" aria-labelledby="service-title">
-                    <h2 id="service-title">Service stats</h2>
+                <section class="card admin-card admin-card--wide" aria-labelledby="service-title">
+                    <h2 id="service-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10 M12 20V4 M19 20v-7"/></svg>Service stats</h2>
                     <dl class="admin-stats">
-                        <div><dt>Clips</dt><dd><?php echo escapeHtml(number_format($count)) ?></dd></div>
-                        <div><dt>Database rows</dt><dd><?php echo escapeHtml(number_format($totalLines)) ?></dd></div>
-                        <div><dt>Redis items</dt><dd><?php echo escapeHtml((string) getTotal()) ?></dd></div>
+                        <?php echo $statRow('Clips', number_format($count)) ?>
+                        <?php echo $statRow('Redis items', (string) getTotal()) ?>
+                        <?php echo $statRow('Database rows (estimate)', number_format($totalLines)) ?>
                     </dl>
                 </section>
-                <section class="card admin-card" aria-labelledby="status-title">
-                    <h2 id="status-title">Service status</h2>
+                <section class="card admin-card admin-card--wide" aria-labelledby="status-title">
+                    <h2 id="status-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Service status</h2>
                     <dl class="admin-stats">
-                        <div><dt>OS</dt><dd><?php echo escapeHtml(PHP_OS) ?></dd></div>
-                        <div><dt>OS version</dt><dd><?php echo escapeHtml((string) $osinfo['version']) ?></dd></div>
-                        <div><dt>Kernel</dt><dd><?php echo escapeHtml($kernel) ?></dd></div>
+                        <?php echo $statRow('OS', PHP_OS) ?>
+                        <?php echo $statRow('OS version', (string) $osinfo['version']) ?>
+                        <?php echo $statRow('Kernel', $kernel) ?>
                     </dl>
                 </section>
             </div>
