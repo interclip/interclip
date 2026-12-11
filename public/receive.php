@@ -23,28 +23,7 @@
             <h1>Receive a clip</h1>
             <p>Type or paste the 5-character code.</p>
         </div>
-        <div class="card receive-card">
-            <form id="inputform" name="form" action="<?php echo ROOT ?>/get" method="POST">
-                <input type="hidden" name="token" value="<?= htmlspecialchars(store(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" />
-                <label for="code">Clip code</label>
-                <div class="code-input">
-                    <input
-                        type="text"
-                        name="user"
-                        id="code"
-                        minlength="5"
-                        maxlength="5"
-                        pattern="[A-Za-z0-9]{5}"
-                        title="Five letters or digits"
-                        autocomplete="off"
-                        autocapitalize="off"
-                        spellcheck="false"
-                        required
-                        autofocus>
-                </div>
-                <button type="submit" class="button button--primary button--large">Retrieve</button>
-            </form>
-        </div>
+        <?php include "includes/components/html/receive-form.php"; ?>
     </main>
 
 </body>

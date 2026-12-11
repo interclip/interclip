@@ -1,98 +1,88 @@
 @import "globals";
 
-#fullscreen {
-  margin-top: 25vh;
-  width: 100%;
-  height: 100%;
-  display: table;
-  background-size: cover;
+.retrieved-code {
+  font-weight: 700;
+  color: var(--page-text);
 }
 
-#fullscreen .fullscreen-content {
-  display: table-cell;
-  text-align: center;
-  vertical-align: middle;
-  max-width: 100vw;
+.retrieved-card {
+  max-width: 600px;
+  padding: 24px;
+
+  @media (max-width: 480px) {
+    padding: 20px;
+  }
 }
 
-a#urlLink:hover {
+.retrieved-target {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.retrieved-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.retrieved-text {
+  min-width: 0;
+}
+
+.retrieved-host {
+  font-size: 13px;
+  color: var(--card-muted);
+}
+
+.retrieved-card .retrieved-label {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--card-text);
+  text-decoration: none;
+
+  @media (max-width: 480px) {
+    font-size: 18px;
+  }
+}
+
+.retrieved-card a.retrieved-label:hover {
   text-decoration: underline;
 }
 
-#fullscreen .fullscreen-content .title {
-  display: block;
-  width: 55%;
-  padding: 15px;
-  margin: 0 auto;
-  background-color: rgba(0, 0, 0, 0.5);
-  border-radius: 20px;
-  color: #fff;
-}
+.retrieved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--card-line);
 
-#fullscreen .fullscreen-content .title h1 {
-  font-size: 3em;
-  margin: 5px 0;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
+  .button--primary {
+    flex: 1 1 200px;
+  }
 
-#fullscreen .fullscreen-content .title p {
-  font-size: 2em;
-}
-
-#resultSec code {
-  padding: 0.1em 0.3em;
-  border-radius: 0.25em;
-  background: rgba(255, 255, 255, 0.12);
-  color: inherit;
-  font-size: 0.9em;
-  white-space: nowrap;
-}
-
-h1 a {
-  text-decoration: none;
-  color: white;
-}
-
-@media only screen and (min-width: 700px) {
-  iframe#ytplayerSide {
-    width: 100%;
-    height: 65vh;
+  @media (max-width: 480px) {
+    .button {
+      flex: 1 1 100%;
+    }
   }
 }
 
-@media only screen and (max-width: 700px) {
-  iframe#ytplayerSide {
-    display: none;
-  }
-}
+.page-note {
+  margin: 0;
+  font-size: 14px;
 
-@media only screen and (max-width: 1000px) {
-  #fullscreen .fullscreen-content .title {
-    display: block;
-    width: 100vw;
-    padding: 0;
-    margin: 0 auto;
-    background-color: rgba(0, 0, 0, 0.5);
-    border-radius: 20px;
-    color: #fff;
-    overflow: hidden;
+  a {
+    color: var(--page-muted);
   }
-}
-
-@media only screen and (min-width: 1000px) {
-  #fullscreen .fullscreen-content .title {
-    display: block;
-    width: 55%;
-    padding: 15px;
-    margin: 0 auto;
-    background-color: rgba(0, 0, 0, 0.5);
-    border-radius: 20px;
-    color: #fff;
-  }
-}
-
-img {
-  width: 80%;
-  height: auto;
 }

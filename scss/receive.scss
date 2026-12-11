@@ -70,3 +70,22 @@
 }
 
 @include code-input-boxes("%23858585");
+@include code-input-error-boxes;
+
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger-line);
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: left;
+  animation: rise 220ms var(--ease-out) both;
+
+  svg {
+    flex: none;
+    margin-top: 1px;
+    color: var(--danger);
+  }
+}

@@ -28,3 +28,15 @@
     }
   }
 }
+
+// A failed lookup outlines every box in red, focused or not.
+@mixin code-input-error-boxes($stroke: "%23e0605a") {
+  .code-input.is-error input,
+  .code-input.is-error input:focus {
+    background-image: code-boxes(320, 76, 54, 66, $stroke);
+
+    @media (max-width: 480px) {
+      background-image: code-boxes(292, 64, 50, 60, $stroke);
+    }
+  }
+}
