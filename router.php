@@ -29,6 +29,19 @@ function renderRouteError(int $status): never
     exit;
 }
 
+/** A short link with no clip: the receive form, with the code ready to fix. */
+function renderCodeNotFound(string $code): never
+{
+    global $conn, $isStaff, $user;
+
+    http_response_code(404);
+    startBrowserSession();
+    $receiveCode = $code;
+    $receiveError = receiveFormError('missing-clip', $code);
+    require ROOT_DIR . '/public/receive.php';
+    exit;
+}
+
 /** @param string[] $allowedMethods */
 function rejectHtmlMethod(array $allowedMethods): never
 {
@@ -163,7 +176,7 @@ if (isValidClipCode($clipCode)) {
         reDir($url);
     }
 
-    renderRouteError(404);
+    renderCodeNotFound($user_code);
 }
 
 renderRouteError(404);
