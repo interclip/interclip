@@ -14,9 +14,15 @@
 }
 
 body {
-  background-color: $primaryBlue;
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
+  background-color: var(--page-bg);
+  color: var(--page-text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
