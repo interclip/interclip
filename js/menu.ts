@@ -1,5 +1,6 @@
 import { alertUser } from "./ui-helpers";
 import { createThemeController } from "./lib/theme";
+import { clipCodeFromInput } from "./lib/clipCode";
 import {
   getRecentlyMadeClipEntries,
   removeDataPrompt,
@@ -177,6 +178,19 @@ removeBtn.onclick = () => {
     toast: true,
   });
 };
+
+// The receive field keeps only the code from a paste, such as " x7Kq2" or a
+// full link. The receive page has no script of its own; the server does the
+// same cleanup when JavaScript is off. This script runs before the form
+// exists, so it listens on the document.
+document.addEventListener("paste", (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement) || field.id !== "code") return;
+  const pasted = event.clipboardData?.getData("text");
+  if (pasted === undefined) return;
+  event.preventDefault();
+  field.value = clipCodeFromInput(pasted);
+});
 
 window.addEventListener("load", () => {
   showPaintTimings();
