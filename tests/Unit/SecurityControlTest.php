@@ -38,7 +38,7 @@ it('checks CSRF before creating a browser-submitted clip', function () {
 it('checks CSRF before looking up a browser-submitted code', function () {
     $controller = file_get_contents(dirname(__DIR__, 2) . '/public/core/get.php');
     $check = strpos($controller, "if (!validateCsrfToken(csrfTokenFromRequest())) {\n  // The form is shown again with a fresh token and the code kept.\n  \$lookupError = 'expired';");
-    $lookup = strpos($controller, 'lookupClipUrl($user_code)');
+    $lookup = strpos($controller, 'lookupClipUrl($receiveCode)');
 
     expect($check)->toBeInt()
         ->and($lookup)->toBeInt()

@@ -6,7 +6,7 @@ include_once 'includes/lib/functions.php';
 include_once 'includes/lib/upload.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
-$user_code = isset($_POST['clip_code']) && is_string($_POST['clip_code']) ? clipCodeFromInput($_POST['clip_code']) : '';
+$receiveCode = isset($_POST['clip_code']) && is_string($_POST['clip_code']) ? clipCodeFromInput($_POST['clip_code']) : '';
 $lookupError = '';
 $retryAfter = 0;
 $url = null;
@@ -14,15 +14,15 @@ if (!validateCsrfToken(csrfTokenFromRequest())) {
   // The form is shown again with a fresh token and the code kept.
   $lookupError = 'expired';
   http_response_code(403);
-} elseif ($user_code === '') {
+} elseif ($receiveCode === '') {
   $lookupError = 'missing';
   http_response_code(400);
-} elseif (!isValidClipCode($user_code)) {
+} elseif (!isValidClipCode($receiveCode)) {
   $lookupError = 'invalid';
   http_response_code(400);
 } else {
   include_once "includes/components/get.php";
-  [$url, $limited] = withRateLimitCaught(fn () => lookupClipUrl($user_code));
+  [$url, $limited] = withRateLimitCaught(fn () => lookupClipUrl($receiveCode));
   if ($limited !== null) {
     // The limiter has set the status and Retry-After header.
     [$status, $retryAfter] = $limited;
@@ -33,8 +33,7 @@ if (!validateCsrfToken(csrfTokenFromRequest())) {
   }
 }
 
-$receiveCode = $user_code;
-$receiveError = receiveFormError($lookupError, $user_code, $retryAfter);
+$receiveError = receiveFormError($lookupError, $receiveCode, $retryAfter);
 $clip = $url !== null ? describeClipUrl($url) : null;
 
 // Text form clips are shown inline. Any storage problem falls back to the file card.
@@ -73,7 +72,7 @@ if ($textKey !== null) {
     <?php if ($clip !== null) : ?>
       <div class="page-intro">
         <h1>Here is your <?php echo $clip['kind'] ?></h1>
-        <p>Saved under the code <span class="mono retrieved-code"><?php echo escapeHtml($user_code) ?></span></p>
+        <p>Saved under the code <span class="mono retrieved-code"><?php echo escapeHtml($receiveCode) ?></span></p>
       </div>
       <?php if ($textClip !== null) : ?>
         <?php include "includes/components/html/text-clip.php"; ?>
