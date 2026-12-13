@@ -21,7 +21,7 @@
     include "includes/menu.php";
 
     // Set by /set when creating a clip failed; see public/core/set.php.
-    $clipInput ??= prefilledClipInput($_GET);
+    $clipInput ??= '';
     $clipFailure ??= null;
     $clipRetryAfter ??= 0;
     ?>

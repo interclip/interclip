@@ -234,17 +234,6 @@ function receiveFormError(string $reason, string $code, int $retryAfter = 0): st
 }
 
 /**
- * The home page's link box can be filled from ?link=, used by the upload
- * dialog's "Create code" when the page it was on had expired. The clip is only
- * made when the visitor presses Create clip.
- */
-function prefilledClipInput(array $query): string
-{
-    $link = $query['link'] ?? '';
-    return is_string($link) ? substr(trim($link), 0, 2048) : '';
-}
-
-/**
  * How long a clip has left, for its result page. Times are Unix microseconds.
  */
 function clipExpiryText(?int $expiresAt, int $now): string
