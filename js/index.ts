@@ -1,5 +1,6 @@
 import "./file";
 import { formatTimeLeft, getRecentlyMadeClipEntries } from "./lib/recentClips";
+import { linkFromFragment } from "./lib/pageToken";
 
 const section = document.getElementById("recentClips") as HTMLElement;
 const list = document.getElementById("recentClipsList") as HTMLUListElement;
@@ -19,3 +20,12 @@ for (const clip of getRecentlyMadeClipEntries()) {
 }
 
 section.hidden = list.childElementCount === 0;
+
+// The upload dialog's "Create code" hands a link over in the fragment. Put it
+// in the box, then drop it from the address so a reload or share leaves it out.
+const handedOver = linkFromFragment(location.hash);
+const clipInput = document.getElementById("search-input");
+if (handedOver !== null && clipInput instanceof HTMLInputElement) {
+  clipInput.value = handedOver;
+  history.replaceState(null, "", location.pathname + location.search);
+}
