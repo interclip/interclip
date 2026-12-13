@@ -13,7 +13,6 @@ const cacheSchema = object({ value: fileStatsSchema, expires: int() });
 
 export type FileStats = Infer<typeof fileStatsSchema>;
 
-type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem">;
 
 const readCache = (storage: Storage, now: number): FileStats | null => {
@@ -29,7 +28,6 @@ const readCache = (storage: Storage, now: number): FileStats | null => {
 
 /** File totals for the admin dashboard, cached for an hour. Null if unavailable. */
 export async function loadFileStats(
-  fetcher: Fetcher,
   storage: Storage,
   now = Date.now(),
   root = "",
@@ -38,7 +36,7 @@ export async function loadFileStats(
   if (cached) return cached;
 
   try {
-    const response = await fetcher(`${root}/api/admin/file-stats`, {
+    const response = await fetch(`${root}/api/admin/file-stats`, {
       credentials: "same-origin",
     });
     if (!response.ok) return null;

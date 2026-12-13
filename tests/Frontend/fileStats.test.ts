@@ -1,5 +1,7 @@
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { describeFileStats, loadFileStats } from "../../js/lib/fileStats";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const HOUR = 60 * 60 * 1000;
 const NOW = 1_800_000_000_000;
@@ -13,17 +15,24 @@ function fakeStorage(initial: Record<string, string> = {}) {
   };
 }
 
+// Each test answers fetch with one stubbed response.
+const stubFetch = (implementation: () => Promise<Response>) => {
+  const fetch = vi.fn(implementation);
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+};
+
 const respond = (status: number, body: unknown) =>
-  vi.fn(async () => new Response(JSON.stringify(body), { status }));
+  stubFetch(async () => new Response(JSON.stringify(body), { status }));
 
 test("fetches stats and caches them for an hour", async () => {
   const storage = fakeStorage();
-  const fetcher = respond(200, { bytes: 2048, count: 2 });
-  expect(await loadFileStats(fetcher, storage, NOW)).toEqual({
+  const fetch = respond(200, { bytes: 2048, count: 2 });
+  expect(await loadFileStats(storage, NOW)).toEqual({
     bytes: 2048,
     count: 2,
   });
-  expect(fetcher).toHaveBeenCalledWith("/api/admin/file-stats", {
+  expect(fetch).toHaveBeenCalledWith("/api/admin/file-stats", {
     credentials: "same-origin",
   });
   expect(JSON.parse(storage.items.get("file_stat")!)).toEqual({
@@ -37,14 +46,15 @@ test("uses the cache until it expires", async () => {
     value: { bytes: 1, count: 1 },
     expires: NOW + 1,
   });
-  const fetcher = respond(200, { bytes: 9, count: 9 });
-  expect(
-    await loadFileStats(fetcher, fakeStorage({ file_stat: cached }), NOW),
-  ).toEqual({ bytes: 1, count: 1 });
-  expect(fetcher).not.toHaveBeenCalled();
+  const fetch = respond(200, { bytes: 9, count: 9 });
+  expect(await loadFileStats(fakeStorage({ file_stat: cached }), NOW)).toEqual({
+    bytes: 1,
+    count: 1,
+  });
+  expect(fetch).not.toHaveBeenCalled();
 
   expect(
-    await loadFileStats(fetcher, fakeStorage({ file_stat: cached }), NOW + 1),
+    await loadFileStats(fakeStorage({ file_stat: cached }), NOW + 1),
   ).toEqual({ bytes: 9, count: 9 });
 });
 
@@ -58,23 +68,27 @@ test("ignores caches from older versions and broken caches", async () => {
     "{not json",
     JSON.stringify({ value: { bytes: "1" }, expires: NOW + HOUR }),
   ]) {
-    const fetcher = respond(200, { bytes: 5, count: 1 });
-    expect(
-      await loadFileStats(fetcher, fakeStorage({ file_stat }), NOW),
-    ).toEqual({ bytes: 5, count: 1 });
+    respond(200, { bytes: 5, count: 1 });
+    expect(await loadFileStats(fakeStorage({ file_stat }), NOW)).toEqual({
+      bytes: 5,
+      count: 1,
+    });
   }
 });
 
 test("returns nothing and caches nothing when the API fails", async () => {
-  for (const fetcher of [
-    respond(503, { status: "error", result: "file statistics unavailable" }),
-    respond(200, { status: "error" }),
-    vi.fn(async () => {
-      throw new TypeError("Failed to fetch");
-    }),
+  for (const stub of [
+    () =>
+      respond(503, { status: "error", result: "file statistics unavailable" }),
+    () => respond(200, { status: "error" }),
+    () =>
+      stubFetch(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
   ]) {
+    stub();
     const storage = fakeStorage();
-    expect(await loadFileStats(fetcher, storage, NOW)).toBeNull();
+    expect(await loadFileStats(storage, NOW)).toBeNull();
     expect(storage.items.size).toBe(0);
   }
 });
