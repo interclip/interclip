@@ -200,7 +200,7 @@ it('does not load infrastructure root credentials into the application environme
 it('keeps storage credentials out of the browser and pins the upload host in CSP', function () {
     $headers = file_get_contents(dirname(__DIR__, 2) . '/includes/lib/headers.php');
     $menu = file_get_contents(dirname(__DIR__, 2) . '/includes/menu.php');
-    expect($headers)->toContain("\$connectSources[] = 'https://' . \$filesUploadHost")
+    expect($headers)->toContain('$connectSources[] = $uploadOrigin')
         ->and($menu)->not()->toContain('FILES_SECRET_ACCESS_KEY')
         ->and($menu)->not()->toContain('FILES_ACCESS_KEY_ID');
 });

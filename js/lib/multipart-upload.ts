@@ -1,4 +1,8 @@
-export const FILES_BASE_URL = "https://files.interclip.app";
+declare const publicFilesBase: string;
+
+export function fileDownloadUrl(key: string): string {
+  return `${publicFilesBase}/${key.split("/").map(encodeURIComponent).join("/")}`;
+}
 
 const PART_SIZE = 256 * 1024 ** 2;
 const MAX_SIZE = 100 * 1024 ** 3;
@@ -150,8 +154,7 @@ export async function uploadMultipart(
     }
     if (completed.key !== started.key)
       throw new Error("Invalid completed upload");
-    const [prefix, ...name] = completed.key.split("/");
-    return `${FILES_BASE_URL}/${encodeURIComponent(prefix)}/${encodeURIComponent(name.join("/"))}`;
+    return fileDownloadUrl(completed.key);
   } catch (error) {
     if (ticket) {
       // Cleanup needs a fresh request even if the transfer's signal has been cancelled.

@@ -90,3 +90,16 @@ it('signs the unescaped POST policy accepted by Wasabi', function () {
     }
     expect($fields['X-Amz-Signature'])->toBe(hash_hmac('sha256', $fields['Policy'], $key));
 });
+
+it('allows a loopback port only in development and keeps hosted storage on HTTPS', function () {
+    $local = ['FILES_UPLOAD_HOST' => '127.0.0.1:8333'];
+    expect(uploadOrigin($local + ['ENVIRONMENT' => 'development']))->toBe('http://127.0.0.1:8333')
+        ->and(uploadOrigin($local + ['ENVIRONMENT' => 'production']))->toBeNull()
+        ->and(uploadOrigin(['FILES_UPLOAD_HOST' => 'storage.example.com']))->toBe('https://storage.example.com');
+});
+
+it('uses the local bucket for development downloads and the public file host elsewhere', function () {
+    $local = ['ENVIRONMENT' => 'development', 'FILES_UPLOAD_HOST' => '127.0.0.1:8333', 'FILES_BUCKET' => 'interclip'];
+    expect(publicFilesBase($local))->toBe('http://127.0.0.1:8333/interclip')
+        ->and(publicFilesBase([]))->toBe('https://files.interclip.app');
+});
