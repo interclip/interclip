@@ -103,3 +103,9 @@ it('uses the local bucket for development downloads and the public file host els
     expect(publicFilesBase($local))->toBe('http://127.0.0.1:8333/interclip')
         ->and(publicFilesBase([]))->toBe('https://files.interclip.app');
 });
+
+it('lets the browser read files from the local bucket or the hosted files and their redirect target', function () {
+    $local = ['ENVIRONMENT' => 'development', 'FILES_UPLOAD_HOST' => '127.0.0.1:8333', 'FILES_BUCKET' => 'interclip'];
+    expect(publicFileOrigins($local))->toBe(['http://127.0.0.1:8333'])
+        ->and(publicFileOrigins([]))->toBe(['https://files.interclip.app', 'https://s3.eu-central-1.wasabisys.com']);
+});
