@@ -6,7 +6,7 @@ include_once 'includes/lib/functions.php';
 include_once 'includes/lib/upload.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
-$user_code = isset($_POST['user']) && is_string($_POST['user']) ? clipCodeFromInput($_POST['user']) : '';
+$user_code = isset($_POST['clip_code']) && is_string($_POST['clip_code']) ? clipCodeFromInput($_POST['clip_code']) : '';
 $lookupError = '';
 $retryAfter = 0;
 $url = null;

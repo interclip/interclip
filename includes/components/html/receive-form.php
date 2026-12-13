@@ -14,7 +14,7 @@ $receiveError ??= '';
         <div class="code-input<?php echo $receiveError !== '' ? ' is-error' : '' ?>">
             <input
                 type="text"
-                name="user"
+                name="clip_code"
                 id="code"
                 value="<?php echo escapeHtml($receiveCode) ?>"
                 maxlength="300"
