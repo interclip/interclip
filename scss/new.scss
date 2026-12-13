@@ -73,6 +73,70 @@
   gap: 8px;
 }
 
+/* Copy code, with a chevron that opens the other ways to share. */
+.split-button {
+  display: flex;
+  anchor-name: --split-button;
+
+  .button:first-child {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+.split-button-toggle.button {
+  padding: 0 14px;
+  border-left-color: rgba(255, 255, 255, 0.3);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+
+  svg {
+    transition: rotate 180ms ease;
+  }
+
+  .split-button:has(+ .split-menu:popover-open) & svg {
+    rotate: 180deg;
+  }
+}
+
+/* Under the split button where anchor positioning is supported; the popover's
+   default centered spot elsewhere. */
+.split-menu {
+  padding: 4px;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  box-shadow: var(--card-shadow);
+
+  button {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--soft);
+    }
+  }
+
+  @supports (position-area: bottom) {
+    position-anchor: --split-button;
+    position-area: bottom span-right;
+    min-width: anchor-size(width);
+    margin: 6px 0 0;
+  }
+}
+
 .created-qr {
   flex: 0 1 auto;
   margin: 0 auto;

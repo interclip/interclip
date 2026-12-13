@@ -42,14 +42,18 @@ header('X-Robots-Tag: noindex, nofollow, noarchive');
         <p class="created-url"><?php echo escapeHtml($url) ?></p>
         <p class="created-code mono" aria-label="Clip code <?php echo escapeHtml(implode(' ', str_split($usr))) ?>"><?php echo escapeHtml($usr) ?></p>
         <div class="created-actions js-only">
-          <button type="button" class="button button--primary button--large" data-copy="<?php echo escapeHtml($usr) ?>">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v11H9z M5 15V4h10"></path></svg>
-            Copy code
-          </button>
-          <button type="button" class="button button--large" data-copy="<?php echo escapeHtml($clipLink) ?>">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v11H9z M5 15V4h10"></path></svg>
-            Copy link
-          </button>
+          <div class="split-button">
+            <button type="button" class="button button--primary button--large" data-copy="<?php echo escapeHtml($usr) ?>">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v11H9z M5 15V4h10"></path></svg>
+              Copy code
+            </button>
+            <button type="button" class="button button--primary button--large split-button-toggle" popovertarget="copyMenu" aria-label="More ways to share">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+          </div>
+          <div class="split-menu" id="copyMenu" popover>
+            <button type="button" data-copy="<?php echo escapeHtml($clipLink) ?>" popovertarget="copyMenu" popovertargetaction="hide">Copy link</button>
+          </div>
         </div>
       </div>
       <figure class="created-qr">
