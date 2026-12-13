@@ -14,7 +14,7 @@ $errorIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
             <div class="upload-file-size" data-upload-size></div>
         </div>
         <p class="upload-note">
-            Anyone with the code can download it. It is deleted after 5 days.
+            Anyone with the code can download it. It is deleted after <?php echo FILE_RETENTION_DAYS ?> days.
             <span data-upload-skipped></span>
         </p>
         <div class="upload-actions">

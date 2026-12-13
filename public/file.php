@@ -25,7 +25,7 @@
     <main id="maincontent" class="page rise">
         <div class="page-intro">
             <h1>Upload a file</h1>
-            <p>Any file type. Files are deleted after 5 days.</p>
+            <p>Any file type. Files are deleted after <?php echo FILE_RETENTION_DAYS ?> days.</p>
         </div>
         <?php if ($fileUpload) : ?>
             <div class="card upload-card js-only">

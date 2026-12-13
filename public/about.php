@@ -69,7 +69,7 @@ if (is_string($cachedContributors)) {
                 It's free, open-source and has been running mostly bug-free since 2019™.
             </p>
             <p>
-                We collect no personal data, but do store the URLs and files you share for a limited time: clip codes expire after 48 hours, and file uploads get deleted after 5 days. If you like legalese, you can read our <a href="<?php echo ROOT ?>/privacy/">privacy policy</a>.
+                We collect no personal data, but do store the URLs and files you share for a limited time: clip codes expire after 48 hours, and file uploads get deleted after <?php echo FILE_RETENTION_DAYS ?> days. If you like legalese, you can read our <a href="<?php echo ROOT ?>/privacy/">privacy policy</a>.
             </p>
         </section>
         <section>
