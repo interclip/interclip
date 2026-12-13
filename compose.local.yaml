@@ -44,8 +44,9 @@ services:
     ports:
       - "127.0.0.1:${INTERCLIP_PORT:-8081}:80"
       - "127.0.0.1:${INTERCLIP_S3_PORT:-8333}:${INTERCLIP_S3_PORT:-8333}"
+    tmpfs:
+      - /data
     volumes:
-      - s3_data:/data
       - ./scripts/docker/local-s3.json:/etc/seaweedfs/local-s3.json:ro
 
   mysql:
@@ -80,5 +81,4 @@ services:
       retries: 10
 
 volumes:
-  s3_data:
   mysql_data:

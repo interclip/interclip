@@ -16,8 +16,10 @@ docker compose -f compose.local.yaml up -d --build
 
 Open <http://localhost:8081>. This local stack builds Apache/PHP 8.5 and frontend
 assets and starts MySQL, Redis, and SeaweedFS. Open <http://localhost:8081/file>
-to upload to the local `interclip` bucket. Objects persist in the
-`s3_data` volume. Anyone with a local object URL can download it. Uploading
+to upload to the local `interclip` bucket. Docker stores uploads in a memory-backed `tmpfs`
+and clears them when the S3 container stops or restarts. Clip records remain
+in MySQL, so older file links can point to objects that have been cleared.
+Anyone with a local object URL can download it. Uploading
 and listing objects require credentials.
 Both the web and S3 ports bind to loopback. Set `INTERCLIP_PORT` (default
 8081) and `INTERCLIP_S3_PORT` (default 8333) to select different ports.
