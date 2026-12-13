@@ -21,18 +21,6 @@
   }
 }
 
-.badge {
-  margin-left: 10px;
-  padding: 2px 6px;
-  border: 1px solid var(--page-badge-line);
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  vertical-align: middle;
-}
-
 /* Three cards on top, two wider ones below; one column on phones. */
 .admin-grid {
   display: grid;

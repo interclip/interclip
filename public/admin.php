@@ -100,7 +100,7 @@ $statRow = function (string $label, string $value, string $extra = ''): string {
         <main id="maincontent" class="page admin-page rise">
             <div class="page-intro">
                 <h1>Hi, <?php echo escapeHtml($user["name"] ?? $user["nickname"] ?? 'there') ?></h1>
-                <p>Interclip admin dashboard <span class="badge">Beta</span></p>
+                <p>Interclip admin dashboard</p>
             </div>
             <div class="admin-grid">
                 <section class="card admin-card" aria-labelledby="files-title">
