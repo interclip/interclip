@@ -34,10 +34,10 @@
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5"></path></svg>
                 Remove all data
             </summary>
-            <div class="confirm-body">
+            <form method="dialog" class="confirm-body" id="removeData" aria-labelledby="removePrompt">
                 <span id="removePrompt">Remove your recent clips and settings?</span>
-                <button type="button" class="button confirm-yes" id="removeData">Yes, remove</button>
-            </div>
+                <button type="submit" class="button confirm-yes">Yes, remove</button>
+            </form>
         </details>
     </div>
 </dialog>

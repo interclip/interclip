@@ -15,8 +15,8 @@ const settingsModal = document.getElementById(
 // Get the button that opens the modal
 const btn = document.getElementById("triggerModal")!;
 
-// The delete data button
-const removeBtn = document.getElementById("removeData")!;
+// The form that confirms removing all data
+const removeForm = document.getElementById("removeData") as HTMLFormElement;
 
 const removeConfirm = document.getElementById(
   "removeConfirm",
@@ -149,19 +149,24 @@ if (loggedIn && isAdmin) {
   });
 }
 
-removeBtn.onclick = () => {
+// The form's method="dialog" closes Settings, which returns focus to the cog.
+// The toast waits for that, so it shows outside the modal.
+removeForm.addEventListener("submit", () => {
   localStorage.clear();
   sessionStorage.clear();
   theme.reset();
 
-  // Return focus to the cog and show feedback outside the modal.
-  settingsModal.close();
-  alertUser({
-    icon: "success",
-    title: "All local data has been deleted",
-    toast: true,
-  });
-};
+  settingsModal.addEventListener(
+    "close",
+    () =>
+      alertUser({
+        icon: "success",
+        title: "All local data has been deleted",
+        toast: true,
+      }),
+    { once: true },
+  );
+});
 
 // The receive field keeps only the code from a paste, such as " x7Kq2" or an
 // Interclip link. Setting the value here gets past the field's maxlength of 5,
