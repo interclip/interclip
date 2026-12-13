@@ -56,7 +56,7 @@ if ($textKey !== null) {
   include_once "includes/header.php";
   $stylesheet = $clip !== null ? 'get' : 'receive';
   ?>
-  <title><?php echo $clip !== null ? 'Your ' . $clip['kind'] : 'Receive a clip' ?> | Interclip</title>
+  <title><?php echo $clip !== null ? 'Received ' . $clip['kind'] : 'Receive a clip' ?> | Interclip</title>
 
   <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/<?php echo $stylesheet ?>.css?v=<?php echo filemtime(ROOT_DIR . "/css/$stylesheet.css"); ?>">
 </head>
@@ -71,7 +71,7 @@ if ($textKey !== null) {
   <main id="maincontent" class="page rise">
     <?php if ($clip !== null) : ?>
       <div class="page-intro">
-        <h1>Here is your <?php echo $clip['kind'] ?></h1>
+        <h1>Received <?php echo $clip['kind'] ?></h1>
         <p>Saved under the code <span class="mono retrieved-code"><?php echo escapeHtml($receiveCode) ?></span></p>
       </div>
       <?php if ($textClip !== null) : ?>
