@@ -91,17 +91,22 @@
   padding: 20px;
 }
 
-.retrieved-pre {
-  margin: 0;
+/* Sized to the text where field-sizing is supported; six rows elsewhere. */
+.retrieved-text {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
   max-height: 260px;
-  overflow: auto;
+  margin: 0;
   padding: 16px;
   border: 1px solid var(--card-line);
   border-radius: 12px;
   background: var(--field-bg);
+  color: var(--card-text);
   font: 15px/1.5 var(--font-mono);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+  field-sizing: content;
+  resize: none;
 }
 
 .retrieved-note {

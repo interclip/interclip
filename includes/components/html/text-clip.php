@@ -2,11 +2,15 @@
 
 /**
  * A retrieved text clip. Expects $textClip from readTextPreview() and the
- * clip's $url for downloading the whole file.
+ * clip's $url for downloading the whole file. The text is in a read-only
+ * textarea so select all stays inside the clip. The browser drops the newline
+ * right after <textarea>, which keeps a blank first line of the text.
  */
 ?>
 <div class="card retrieved-card retrieved-card--text">
-    <pre class="retrieved-pre"><?php echo escapeHtml($textClip['text']) ?></pre>
+    <label class="visually-hidden" for="clipText">Clip text</label>
+    <textarea class="retrieved-text" id="clipText" rows="6" readonly>
+<?php echo escapeHtml($textClip['text']) ?></textarea>
     <?php if ($textClip['truncated']) : ?>
         <p class="retrieved-note">Showing the first 64 KB. Download the file for the full text.</p>
     <?php endif; ?>
