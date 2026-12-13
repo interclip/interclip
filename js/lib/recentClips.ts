@@ -128,6 +128,9 @@ export const formatTimeLeft = (expiresAt: number, now = Date.now()) => {
     : relativeTime.format(Math.max(1, Math.ceil(minutes)), "minute");
 };
 
+/** Dispatched on document when the stored recent clips change on this page. */
+export const RECENT_CLIPS_CHANGED = "recentclipschange";
+
 /** The question shown before "Remove all data" in the settings dialog. */
 export const removeDataPrompt = (clipCount: number) =>
   clipCount === 0

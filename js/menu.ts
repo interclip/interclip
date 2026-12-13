@@ -3,6 +3,7 @@ import { createThemeController } from "./lib/theme";
 import { clipCodeFromInput, foreignLink } from "./lib/clipCode";
 import { createCodeHref } from "./lib/pageToken";
 import {
+  RECENT_CLIPS_CHANGED,
   getRecentlyMadeClipEntries,
   removeDataPrompt,
 } from "./lib/recentClips";
@@ -155,6 +156,7 @@ removeForm.addEventListener("submit", () => {
   localStorage.clear();
   sessionStorage.clear();
   theme.reset();
+  document.dispatchEvent(new Event(RECENT_CLIPS_CHANGED));
 
   settingsModal.addEventListener(
     "close",
