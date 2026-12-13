@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/upload-origin.php';
+
 use Aws\S3\PostObjectV4;
 use Aws\S3\S3Client;
 use Aws\S3\S3ClientInterface;
@@ -56,17 +58,16 @@ function validUploadContinuation(array $body, array $session, ?string $csrf, int
 
 function uploadStorageConfig(array $env): array
 {
-    $host = strtolower(trim((string) ($env['FILES_UPLOAD_HOST'] ?? '')));
+    $origin = uploadOrigin($env);
     $bucket = trim((string) ($env['FILES_BUCKET'] ?? ''));
     $region = trim((string) ($env['FILES_REGION'] ?? ''));
     $key = trim((string) ($env['FILES_ACCESS_KEY_ID'] ?? ''));
     $secret = trim((string) ($env['FILES_SECRET_ACCESS_KEY'] ?? ''));
-    if (filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false
-        || !str_contains($host, '.') || preg_match('/\A[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]\z/D', $bucket) !== 1
+    if ($origin === null || preg_match('/\A[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]\z/D', $bucket) !== 1
         || preg_match('/\A[a-z0-9-]+\z/D', $region) !== 1 || $key === '' || $secret === '') {
         throw new RuntimeException('Configure FILES_UPLOAD_HOST, FILES_BUCKET, FILES_REGION, FILES_ACCESS_KEY_ID and FILES_SECRET_ACCESS_KEY before enabling uploads.');
     }
-    return ['host' => $host, 'bucket' => $bucket, 'region' => $region, 'key' => $key, 'secret' => $secret];
+    return ['origin' => $origin, 'bucket' => $bucket, 'region' => $region, 'key' => $key, 'secret' => $secret];
 }
 
 function createUploadStorage(array $env): UploadStorage
@@ -75,7 +76,7 @@ function createUploadStorage(array $env): UploadStorage
     return new UploadStorage(new S3Client([
         'version' => '2006-03-01',
         'region' => $config['region'],
-        'endpoint' => 'https://' . $config['host'],
+        'endpoint' => $config['origin'],
         'use_path_style_endpoint' => true,
         'signature_version' => 'v4',
         'signature_provider' => static fn ($version, $service, $region) => new UploadSignatureV4($service, $region),

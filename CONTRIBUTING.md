@@ -6,7 +6,7 @@ Hi, thanks for considering contributing to Interclip! Here's a guide on how to g
 
 Start Docker or Colima (`colima start`), and make sure the Docker CLI and Compose
 are available in your shell. Copy `.env.sample` to `.env` if you do not already
-have one. Set `PASSWORD`, `REDIS_PASSWORD`, and `IP_HASH_KEY` to separate random
+have one. Set `PASSWORD`, `REDIS_PASSWORD`, `IP_HASH_KEY`, and `LOCAL_S3_SECRET` to separate random
 values (for example, generate each with `openssl rand -hex 32`). Keep
 `AUTH_TYPE=mock` for initial development.
 
@@ -15,9 +15,15 @@ docker compose -f compose.local.yaml up -d --build
 ```
 
 Open <http://localhost:8081>. This local stack builds Apache/PHP 8.5 and frontend
-assets, initializes a separate MySQL volume, and starts Redis. Only the web port
-is exposed, on the loopback interface. Set `INTERCLIP_PORT` to choose another
-port. The existing `docker-compose.yaml` remains a database-only setup.
+assets and starts MySQL, Redis, and SeaweedFS. Open <http://localhost:8081/file>
+to upload to the local `interclip` bucket. Docker stores uploads in a memory-backed `tmpfs`
+and clears them when the S3 container stops or restarts. Clip records remain
+in MySQL, so older file links can point to objects that have been cleared.
+Anyone with a local object URL can download it. Uploading
+and listing objects require credentials.
+Both the web and S3 ports bind to loopback. Set `INTERCLIP_PORT` (default
+8081) and `INTERCLIP_S3_PORT` (default 8333) to select different ports.
+The existing `docker-compose.yaml` remains a database-only setup.
 
 Source files are copied into the image; rerun the build command after edits.
 After changing `.env`, rerun `up -d` to recreate the app with the new settings.

@@ -1,4 +1,4 @@
-import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
+import { fileDownloadUrl, uploadMultipart } from "./lib/multipart-upload";
 import { a11yClick } from "./ui-helpers";
 import { dragKind, droppedLink } from "./lib/drop";
 import { formatBytes } from "./lib/utils";
@@ -101,7 +101,7 @@ modal.querySelector("[data-upload-choose]")?.addEventListener("click", () => {
 declare global {
   const csrfToken: string;
   const csrfTokenExpiresIn: number;
-  const fileUploadHost: string;
+  const fileUploadOrigin: string | null;
   const fileUploadLimit: number;
 }
 
@@ -178,10 +178,7 @@ const presignedUploadSchema = object({
     string().check(
       refine((url) => {
         const uploadUrl = new URL(url);
-        return (
-          uploadUrl.protocol === "https:" &&
-          uploadUrl.hostname === fileUploadHost
-        );
+        return uploadUrl.origin === fileUploadOrigin;
       }),
     ),
   ),
@@ -316,10 +313,7 @@ export async function uploadFile(file: File) {
     if (status >= 400) {
       showError(`Upload failed with HTTP ${status}`);
     } else {
-      const [prefix, ...key] = fields.key.split("/");
-      showCode(
-        `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
-      );
+      showCode(fileDownloadUrl(fields.key));
     }
   };
 
