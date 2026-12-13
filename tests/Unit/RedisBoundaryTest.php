@@ -115,7 +115,7 @@ it('caps clip cache TTL at the database expiry', function () {
 
         expect(storeClipRedis($code, $url, $now + 3_600_000_000, $now))->toBeTrue()
             ->and($redis->ttls['interclip-development:clip:ab1xz'])->toBe(3_600_000)
-            ->and(getClipRedis('AB1XZ', $now))->toBe($url);
+            ->and(getClipRecordRedis('AB1XZ', $now))->toBe(['url' => $url, 'expiresAt' => $now + 3_600_000_000]);
     });
 });
 
@@ -125,7 +125,7 @@ it('supports five-character codes through the namespaced cache', function () {
 
         storeClipRedis('aB123', 'https://example.com/clip', $now + 60_000_000, $now);
 
-        expect(getClipRedis('AB123', $now))->toBe('https://example.com/clip')
+        expect(getClipRecordRedis('AB123', $now))->toBe(['url' => 'https://example.com/clip', 'expiresAt' => $now + 60_000_000])
             ->and($redis->values)->toHaveKey('interclip-development:clip:ab123');
     });
 });
@@ -144,8 +144,8 @@ it('evicts expired or malformed cached clip records', function () {
             'expires' => $now + 60_000_000,
         ]);
 
-        expect(getClipRedis($expiredCode, $now))->toBeNull()
-            ->and(getClipRedis($malformedCode, $now))->toBeNull()
+        expect(getClipRecordRedis($expiredCode, $now))->toBeNull()
+            ->and(getClipRecordRedis($malformedCode, $now))->toBeNull()
             ->and($redis->deleted)->toContain('interclip-development:clip:ab1xz')
             ->and($redis->deleted)->toContain('interclip-development:clip:pq2yr');
     });
@@ -158,7 +158,7 @@ it('caches valid non-navigable URI schemes as inert clipboard data', function ()
         $uri = 'javascript:alert(1)';
 
         expect(storeClipRedis($code, $uri, $now + 60_000_000, $now))->toBeTrue()
-            ->and(getClipRedis($code, $now))->toBe($uri);
+            ->and(getClipRecordRedis($code, $now))->toBe(['url' => $uri, 'expiresAt' => $now + 60_000_000]);
     });
 });
 

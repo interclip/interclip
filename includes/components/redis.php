@@ -197,14 +197,6 @@ function storeClipRedis(string $code, string $url, int $expiresAt, ?int $now = n
 }
 
 /**
- * Return only unexpired, valid clip destinations from the clip namespace.
- */
-function getClipRedis(string $code, ?int $now = null): ?string
-{
-    return getClipRecordRedis($code, $now)['url'] ?? null;
-}
-
-/**
  * A cached clip's link and expiry (Unix microseconds), or null if the payload
  * is malformed, expired at $now or not a valid clip link.
  *
