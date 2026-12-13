@@ -9,7 +9,7 @@
 ?>
 <div class="card retrieved-card retrieved-card--text">
     <label class="visually-hidden" for="clipText">Clip text</label>
-    <textarea class="retrieved-text" id="clipText" rows="6" readonly>
+    <textarea class="retrieved-textarea" id="clipText" rows="6" readonly>
 <?php echo escapeHtml($textClip['text']) ?></textarea>
     <?php if ($textClip['truncated']) : ?>
         <p class="retrieved-note">Showing the first 64 KB. Download the file for the full text.</p>
