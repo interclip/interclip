@@ -256,6 +256,24 @@ function receiveFormError(string $reason, string $code, int $retryAfter = 0): st
 }
 
 /**
+ * How the receive form answers a code that found no clip: the status, the
+ * receiveFormError() reason and the seconds to wait. $limited is the rate
+ * limiter's [status, retryAfter] when it stopped the lookup.
+ *
+ * @param array{int, int}|null $limited
+ * @return array{status: int, reason: string, retryAfter: int}
+ */
+function clipMissResponse(?array $limited): array
+{
+    if ($limited === null) {
+        return ['status' => 404, 'reason' => 'missing-clip', 'retryAfter' => 0];
+    }
+
+    [$status, $retryAfter] = $limited;
+    return ['status' => $status, 'reason' => $status === 429 ? 'busy' : 'unavailable', 'retryAfter' => $retryAfter];
+}
+
+/**
  * Whether this view of /new/CODE is the first since /set created the clip, so
  * the page adds it to recent clips only once. Clears the flag /set left.
  */

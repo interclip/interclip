@@ -191,11 +191,8 @@ if (preg_match('#\A/new/([A-Za-z0-9]{5})\z#', $routePath, $newClip) === 1) {
     require ROOT_DIR . '/includes/components/get.php';
     [$clipRecord, $limited] = withRateLimitCaught(fn () => lookupClip($user_code));
     if ($clipRecord === null) {
-        if ($limited !== null) {
-            [$status, $retryAfter] = $limited;
-            renderReceiveForm($status, $user_code, $status === 429 ? 'busy' : 'unavailable', $retryAfter);
-        }
-        renderReceiveForm(404, $user_code, 'missing-clip');
+        $miss = clipMissResponse($limited);
+        renderReceiveForm($miss['status'], $user_code, $miss['reason'], $miss['retryAfter']);
     }
 
     $justCreated = isFirstViewOfNewClip($_SESSION, $user_code);
@@ -219,12 +216,9 @@ if (isValidClipCode($clipCode)) {
     if ($url !== null) {
         reDir($url);
     }
-    if ($limited !== null) {
-        [$status, $retryAfter] = $limited;
-        renderReceiveForm($status, $user_code, $status === 429 ? 'busy' : 'unavailable', $retryAfter);
-    }
 
-    renderReceiveForm(404, $user_code, 'missing-clip');
+    $miss = clipMissResponse($limited);
+    renderReceiveForm($miss['status'], $user_code, $miss['reason'], $miss['retryAfter']);
 }
 
 renderRouteError(404);

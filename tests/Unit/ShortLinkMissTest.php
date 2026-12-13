@@ -1,13 +1,12 @@
 <?php
 
-it('shows the receive form with Code not found when a short link has no clip', function () {
-    $router = file_get_contents(dirname(__DIR__, 2) . '/router.php');
-    $branch = substr($router, strpos($router, 'if (isValidClipCode($clipCode)) {'));
-    $branch = substr($branch, 0, strpos($branch, "\n}\n"));
-
-    expect($branch)->toContain("renderReceiveForm(404, \$user_code, 'missing-clip');")
-        ->and($branch)->toContain('withRateLimitCaught(fn () => lookupClipUrl($user_code))')
-        ->and($branch)->not()->toContain('renderRouteError(404)')
-        ->and($router)->toContain('$receiveError = receiveFormError($reason, $code, $retryAfter);')
-        ->and($router)->toContain("require ROOT_DIR . '/public/receive.php';");
+it('shows Code not found on the receive form when a code has no clip', function () {
+    expect(clipMissResponse(null))->toBe(['status' => 404, 'reason' => 'missing-clip', 'retryAfter' => 0]);
 });
+
+it('passes on the rate limiter status when it stopped the lookup', function (array $limited, array $expected) {
+    expect(clipMissResponse($limited))->toBe($expected);
+})->with([
+    'too many lookups' => [[429, 7], ['status' => 429, 'reason' => 'busy', 'retryAfter' => 7]],
+    'limiter unavailable' => [[503, 30], ['status' => 503, 'reason' => 'unavailable', 'retryAfter' => 30]],
+]);
