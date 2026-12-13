@@ -43,7 +43,7 @@ if ($action === 'status') {
 if ($grant['state'] === 'complete') {
     if ($action === 'complete') {
         $_SESSION['token-expire'] = time() + CSRF_TOKEN_LIFETIME;
-        uploadApiResponse(200, ['key' => $grant['key']]);
+        uploadApiResponse(200, ['key' => $grant['key']] + $storage->downloadFields($grant['key']));
     }
     uploadApiResponse(409, ['result' => 'Upload is already complete.']);
 }
@@ -64,4 +64,4 @@ $_SESSION['multipart_uploads'][$grantId]['state'] = 'complete';
 $_SESSION['multipart_uploads'][$grantId]['expires'] = time() + 600;
 // The next browser action creates the clip using the page's original CSRF token.
 $_SESSION['token-expire'] = time() + CSRF_TOKEN_LIFETIME;
-uploadApiResponse(200, ['key' => $grant['key']]);
+uploadApiResponse(200, ['key' => $grant['key']] + $storage->downloadFields($grant['key']));

@@ -5,6 +5,7 @@ import { initTabs } from "./lib/tabs";
 import {
   catchall,
   object,
+  optional,
   pipe,
   refine,
   string,
@@ -51,7 +52,7 @@ const showError = async (message: string) => {
 
 declare global {
   const csrfToken: string;
-  const fileUploadHost: string;
+  const fileUploadOrigin: string | null;
   const fileUploadLimit: number;
   let fileOver: boolean;
 }
@@ -139,13 +140,11 @@ const presignedUploadSchema = object({
     string().check(
       refine((url) => {
         const uploadUrl = new URL(url);
-        return (
-          uploadUrl.protocol === "https:" &&
-          uploadUrl.hostname === fileUploadHost
-        );
+        return uploadUrl.origin === fileUploadOrigin;
       }),
     ),
   ),
+  downloadUrl: optional(urlSchema()),
   fields: catchall(object({ key: string() }), string()),
 });
 
@@ -280,7 +279,7 @@ export async function uploadFile(file: File) {
       );
     }
 
-    const { url, fields } = presignedUpload.data;
+    const { url, fields, downloadUrl } = presignedUpload.data;
     const formData = new FormData();
 
     Object.entries({ ...fields, file }).forEach(([key, value]) => {
@@ -316,7 +315,7 @@ export async function uploadFile(file: File) {
       } else {
         const [prefix, ...key] = fields.key.split("/");
         showCode(
-          `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
+          downloadUrl ?? `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
         );
       }
     };

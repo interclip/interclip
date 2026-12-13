@@ -81,7 +81,7 @@
   const version = <?php echo json_encode($releaseName ?? '') ?>;
   const root = <?php echo json_encode(ROOT) ?>;
   const appUrl = <?php echo json_encode(rtrim((string) ($_ENV['APP_URL'] ?? ''), '/')) ?>;
-  const fileUploadHost = <?php echo json_encode(strtolower((string) ($_ENV['FILES_UPLOAD_HOST'] ?? ''))) ?>;
+  const fileUploadOrigin = <?php echo json_encode(uploadOrigin($_ENV)) ?>;
   const csrfToken = <?php echo json_encode($menuCsrfToken) ?>;
 </script>
 

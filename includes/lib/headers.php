@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/upload-origin.php';
+
 header_remove('X-Powered-By');
 
 if (!isset($GLOBALS['cspNonce'])) {
@@ -15,12 +17,9 @@ if (!function_exists('cspNonce')) {
 
 $scriptNonce = "'nonce-" . cspNonce() . "'";
 $connectSources = ["'self'", 'https://ipfs.infura.io'];
-$filesUploadHost = strtolower((string) ($_ENV['FILES_UPLOAD_HOST'] ?? ''));
-if (
-    filter_var($_ENV['FILE_UPLOAD_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN)
-    && filter_var($filesUploadHost, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false
-) {
-    $connectSources[] = 'https://' . $filesUploadHost;
+$uploadOrigin = uploadOrigin($_ENV);
+if ($uploadOrigin !== null && filter_var($_ENV['FILE_UPLOAD_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+    $connectSources[] = $uploadOrigin;
 }
 $contentSecurityPolicy = implode('; ', [
     "default-src 'self'",

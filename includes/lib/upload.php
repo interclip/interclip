@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/upload-origin.php';
+
 use Aws\S3\PostObjectV4;
 use Aws\S3\S3Client;
 use Aws\S3\S3ClientInterface;
@@ -42,17 +44,16 @@ function validUploadContinuation(array $body, array $session, ?string $csrf, int
 
 function uploadStorageConfig(array $env): array
 {
-    $host = strtolower(trim((string) ($env['FILES_UPLOAD_HOST'] ?? '')));
+    $origin = uploadOrigin($env);
     $bucket = trim((string) ($env['FILES_BUCKET'] ?? ''));
     $region = trim((string) ($env['FILES_REGION'] ?? ''));
     $key = trim((string) ($env['FILES_ACCESS_KEY_ID'] ?? ''));
     $secret = trim((string) ($env['FILES_SECRET_ACCESS_KEY'] ?? ''));
-    if (filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false
-        || !str_contains($host, '.') || preg_match('/\A[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]\z/D', $bucket) !== 1
+    if ($origin === null || preg_match('/\A[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]\z/D', $bucket) !== 1
         || preg_match('/\A[a-z0-9-]+\z/D', $region) !== 1 || $key === '' || $secret === '') {
         throw new RuntimeException('Configure FILES_UPLOAD_HOST, FILES_BUCKET, FILES_REGION, FILES_ACCESS_KEY_ID and FILES_SECRET_ACCESS_KEY before enabling uploads.');
     }
-    return ['host' => $host, 'bucket' => $bucket, 'region' => $region, 'key' => $key, 'secret' => $secret];
+    return ['origin' => $origin, 'bucket' => $bucket, 'region' => $region, 'key' => $key, 'secret' => $secret];
 }
 
 function createUploadStorage(array $env): UploadStorage
@@ -61,7 +62,7 @@ function createUploadStorage(array $env): UploadStorage
     return new UploadStorage(new S3Client([
         'version' => '2006-03-01',
         'region' => $config['region'],
-        'endpoint' => 'https://' . $config['host'],
+        'endpoint' => $config['origin'],
         'use_path_style_endpoint' => true,
         'signature_version' => 'v4',
         'signature_provider' => static fn ($version, $service, $region) => new UploadSignatureV4($service, $region),
@@ -70,7 +71,7 @@ function createUploadStorage(array $env): UploadStorage
         'retries' => 2,
         'request_checksum_calculation' => 'when_required',
         'response_checksum_validation' => 'when_required',
-    ]), $config['bucket']);
+    ]), $config['bucket'], str_starts_with($config['origin'], 'http://'));
 }
 
 // The SDK normally omits Content-Length from signatures. Bind it for browser
@@ -106,7 +107,7 @@ final class StoragePostObjectV4 extends PostObjectV4
 
 final class UploadStorage
 {
-    public function __construct(private S3ClientInterface $s3, private string $bucket)
+    public function __construct(private S3ClientInterface $s3, private string $bucket, private bool $signDownloads = false)
     {
     }
 
@@ -121,7 +122,17 @@ final class UploadStorage
             ['bucket' => $this->bucket], ['eq', '$key', $key], ['eq', '$Content-Type', $type],
             ['content-length-range', $size, $size],
         ], '+15 minutes');
-        return ['url' => $post->getFormAttributes()['action'], 'fields' => $post->getFormInputs()];
+        return ['url' => $post->getFormAttributes()['action'], 'fields' => $post->getFormInputs()] + $this->downloadFields($key);
+    }
+
+    /** Local buckets are private. Hosted deployments use their existing public file origin. */
+    public function downloadFields(string $key): array
+    {
+        if (!$this->signDownloads) {
+            return [];
+        }
+        $get = $this->s3->getCommand('GetObject', ['Bucket' => $this->bucket, 'Key' => $key]);
+        return ['downloadUrl' => (string) $this->s3->createPresignedRequest($get, '+5 days')->getUri()];
     }
 
     public function startMultipart(string $name, string $type, int $size, bool $authenticated, int $now): array

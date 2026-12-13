@@ -6,8 +6,8 @@ services:
       context: .
       dockerfile: scripts/docker/Dockerfile
       target: app
-    ports:
-      - "127.0.0.1:${INTERCLIP_PORT:-8081}:80"
+    # The SDK signs URLs for the same loopback address that the browser uses.
+    network_mode: service:s3
     env_file: .env
     environment:
       ENVIRONMENT: development
@@ -16,11 +16,35 @@ services:
       DB_SERVER: mysql
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      FILE_UPLOAD_ENABLED: "true"
+      FILES_UPLOAD_HOST: 127.0.0.1:${INTERCLIP_S3_PORT:-8333}
+      FILES_BUCKET: interclip
+      FILES_REGION: us-east-1
+      FILES_ACCESS_KEY_ID: interclip-local
+      FILES_SECRET_ACCESS_KEY: ${LOCAL_S3_SECRET:?Set LOCAL_S3_SECRET in .env}
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  s3:
+    image: chrislusf/seaweedfs@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f
+    command:
+      - mini
+      - -dir=/data
+      - -bucket=interclip
+      - -s3.port=${INTERCLIP_S3_PORT:-8333}
+      - -s3.allowedOrigins=http://localhost:${INTERCLIP_PORT:-8081}
+      - -admin.ui=false
+    environment:
+      AWS_ACCESS_KEY_ID: interclip-local
+      AWS_SECRET_ACCESS_KEY: ${LOCAL_S3_SECRET:?Set LOCAL_S3_SECRET in .env}
+    ports:
+      - "127.0.0.1:${INTERCLIP_PORT:-8081}:80"
+      - "127.0.0.1:${INTERCLIP_S3_PORT:-8333}:${INTERCLIP_S3_PORT:-8333}"
+    volumes:
+      - s3_data:/data
 
   mysql:
     build:
@@ -54,4 +78,5 @@ services:
       retries: 10
 
 volumes:
+  s3_data:
   mysql_data:

@@ -90,3 +90,17 @@ it('signs the unescaped POST policy accepted by Wasabi', function () {
     }
     expect($fields['X-Amz-Signature'])->toBe(hash_hmac('sha256', $fields['Policy'], $key));
 });
+
+it('allows a loopback port only in development and keeps hosted storage on HTTPS', function () {
+    $local = ['FILES_UPLOAD_HOST' => '127.0.0.1:8333'];
+    expect(uploadOrigin($local + ['ENVIRONMENT' => 'development']))->toBe('http://127.0.0.1:8333')
+        ->and(uploadOrigin($local + ['ENVIRONMENT' => 'production']))->toBeNull()
+        ->and(uploadOrigin(['FILES_UPLOAD_HOST' => 'storage.example.com']))->toBe('https://storage.example.com');
+});
+
+it('signs downloads for the private local bucket', function () {
+    $storage = new UploadStorage(uploadTestClient(), 'test-bucket', true);
+    $post = $storage->presignSmallFile('clip.txt', 'text/plain', 10);
+    expect(parse_url($post['downloadUrl'], PHP_URL_PATH))->toBe('/test-bucket/' . $post['fields']['key'])
+        ->and(parse_url($post['downloadUrl'], PHP_URL_QUERY))->toContain('X-Amz-Signature=');
+});

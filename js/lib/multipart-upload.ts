@@ -150,6 +150,7 @@ export async function uploadMultipart(
     }
     if (completed.key !== started.key)
       throw new Error("Invalid completed upload");
+    if (typeof completed.downloadUrl === "string") return completed.downloadUrl;
     const [prefix, ...name] = completed.key.split("/");
     return `${FILES_BASE_URL}/${encodeURIComponent(prefix)}/${encodeURIComponent(name.join("/"))}`;
   } catch (error) {
