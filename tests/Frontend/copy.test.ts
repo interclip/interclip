@@ -34,3 +34,25 @@ test("copies each button's data-copy text and confirms with a toast", async () =
     title: "Copied to clipboard",
   });
 });
+
+test("shows an error toast when the clipboard refuses the text", async () => {
+  vi.stubGlobal("navigator", {
+    clipboard: {
+      writeText: vi.fn(async () => {
+        throw new DOMException("Write permission denied.", "NotAllowedError");
+      }),
+    },
+  });
+  const button = fakeButton("x7Kq2");
+  bindCopyButtons({
+    querySelectorAll: () => [button],
+  } as unknown as ParentNode);
+
+  button.dispatchEvent(new Event("click"));
+  await vi.waitFor(() => expect(alertUser).toHaveBeenCalledOnce());
+  expect(alertUser).toHaveBeenCalledWith({
+    toast: true,
+    icon: "error",
+    title: "Couldn't copy to clipboard",
+  });
+});

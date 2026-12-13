@@ -7,7 +7,17 @@ export function bindCopyButtons(root: ParentNode = document) {
     "button[data-copy]",
   )) {
     button.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      } catch {
+        // The browser can refuse, for example without permission or focus.
+        await alertUser({
+          toast: true,
+          icon: "error",
+          title: "Couldn't copy to clipboard",
+        });
+        return;
+      }
       await alertUser({
         toast: true,
         icon: "success",
