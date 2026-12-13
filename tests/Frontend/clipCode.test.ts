@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { clipCodeFromInput } from "../../js/lib/clipCode";
+import { clipCodeFromInput, foreignLink } from "../../js/lib/clipCode";
 
 beforeEach(() => vi.stubGlobal("location", { host: "interclip.app" }));
 afterEach(() => vi.unstubAllGlobals());
@@ -26,4 +26,14 @@ test.each([
   "https://interclip.app:8443/x7Kq2",
 ])("takes no code from %j, which is not an Interclip link", (input) => {
   expect(clipCodeFromInput(input)).toBe(input);
+});
+
+test("offers links to other sites as links", () => {
+  expect(foreignLink(" https://example.com/x7Kq2\n")).toBe(
+    "https://example.com/x7Kq2",
+  );
+  expect(foreignLink("example.com/page")).toBe("example.com/page");
+  for (const input of ["x7Kq2", "https://interclip.app/x7Kq2", "   "]) {
+    expect(foreignLink(input)).toBeNull();
+  }
 });

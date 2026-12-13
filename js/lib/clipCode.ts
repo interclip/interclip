@@ -22,3 +22,11 @@ export function clipCodeFromInput(input: string): string {
   const path = url.pathname.replace(/\/+$/, "");
   return path.slice(path.lastIndexOf("/") + 1);
 }
+
+/** Pasted text, spaces dropped, when it is a link to some other site. */
+export function foreignLink(input: string): string | null {
+  const compact = input.replace(/\s+/g, "");
+  if (!compact.includes("/")) return null;
+  const url = asUrl(compact);
+  return url && url.host !== location.host ? compact : null;
+}

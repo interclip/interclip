@@ -1,6 +1,7 @@
 import { alertUser } from "./ui-helpers";
 import { createThemeController } from "./lib/theme";
-import { clipCodeFromInput } from "./lib/clipCode";
+import { clipCodeFromInput, foreignLink } from "./lib/clipCode";
+import { createCodeHref } from "./lib/pageToken";
 import {
   getRecentlyMadeClipEntries,
   removeDataPrompt,
@@ -162,18 +163,36 @@ removeBtn.onclick = () => {
   });
 };
 
-// The receive field keeps only the code from a paste, such as " x7Kq2" or a
-// full link. Setting the value here gets past the field's maxlength of 5,
-// which would otherwise cut a pasted link short. The receive page has no
-// script of its own, and this script runs before the form exists, so it
+// The receive field keeps only the code from a paste, such as " x7Kq2" or an
+// Interclip link. Setting the value here gets past the field's maxlength of 5,
+// which would otherwise cut a pasted link short. A link to another site is not
+// a code, so the form offers to make a clip of it instead. The receive page has
+// no script of its own, and this script runs before the form exists, so it
 // listens on the document.
+const isCodeField = (target: EventTarget | null): target is HTMLInputElement =>
+  target instanceof HTMLInputElement && target.id === "code";
+
+const offerClip = (link: string | null) => {
+  const offer = document.getElementById("foreignLink");
+  if (!offer) return;
+  offer.hidden = link === null;
+  if (link !== null) {
+    offer.querySelector("a")!.href = createCodeHref(root, link);
+  }
+};
+
 document.addEventListener("paste", (event) => {
-  const field = event.target;
-  if (!(field instanceof HTMLInputElement) || field.id !== "code") return;
+  if (!isCodeField(event.target)) return;
   const pasted = event.clipboardData?.getData("text");
   if (pasted === undefined) return;
   event.preventDefault();
-  field.value = clipCodeFromInput(pasted);
+  const link = foreignLink(pasted);
+  offerClip(link);
+  if (link === null) event.target.value = clipCodeFromInput(pasted);
+});
+
+document.addEventListener("input", (event) => {
+  if (isCodeField(event.target)) offerClip(null);
 });
 
 window.addEventListener("load", () => {

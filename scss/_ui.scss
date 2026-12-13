@@ -331,6 +331,21 @@ dialog :is(a, button, textarea, summary):focus-visible {
   }
 }
 
+/* A neutral sibling of .form-error, for a suggestion rather than a problem. */
+.form-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: left;
+  animation: rise 220ms var(--ease-out) both;
+
+  a {
+    font-weight: 600;
+  }
+}
+
 /* An inline error under a form field. */
 .form-error {
   display: flex;

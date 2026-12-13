@@ -24,6 +24,12 @@
   .button {
     width: 100%;
   }
+
+  /* The live region stays in the page so it can announce the note, but takes
+     no slot in the form's gap while the note is hidden. */
+  .form-live {
+    display: contents;
+  }
 }
 
 .code-input {
