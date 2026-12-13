@@ -24,3 +24,10 @@ function publicFilesBase(array $env): string
     }
     return 'https://files.interclip.app';
 }
+
+/** The storage key in a public file URL, still URL-encoded, or null for any other URL. */
+function publicFileKey(string $url, array $env): ?string
+{
+    $prefix = publicFilesBase($env) . '/';
+    return str_starts_with($url, $prefix) ? substr($url, strlen($prefix)) : null;
+}

@@ -15,18 +15,13 @@ const UPLOAD_GRANT_LIFETIME = 72 * 60 * 60;
 /** How long the storage bucket keeps uploaded files, as told to people. */
 const FILE_RETENTION_DAYS = 5;
 const TEXT_CLIP_PREVIEW_BYTES = 64 * 1024;
-const TEXT_CLIP_KEY_PATTERN = '#^fn[0-9a-f]{32}/clip\.txt$#';
+const TEXT_CLIP_KEY_PATTERN = '#^fn[0-9a-f]{32}/clip\.txt$#D';
 
 /** The storage key of a clip made with the text form, or null for anything else. */
 function textClipObjectKey(string $url): ?string
 {
-    $parts = parse_url($url);
-    $isFilesUrl = ($parts['scheme'] ?? '') === 'https' && ($parts['host'] ?? '') === 'files.interclip.app';
-    if (!$isFilesUrl || isset($parts['query']) || isset($parts['fragment'])) {
-        return null;
-    }
-    $key = ltrim($parts['path'] ?? '', '/');
-    return preg_match(TEXT_CLIP_KEY_PATTERN, $key) === 1 ? $key : null;
+    $key = publicFileKey($url, $_ENV);
+    return $key !== null && preg_match(TEXT_CLIP_KEY_PATTERN, $key) === 1 ? $key : null;
 }
 
 function uploadSizeLimit(bool $authenticated): int
