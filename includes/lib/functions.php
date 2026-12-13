@@ -1,6 +1,7 @@
 <?php
 
 include_once __DIR__ . '/security.php';
+require_once __DIR__ . '/upload-origin.php';
 
 /**
  * Formats a value in bytes to its appropriate prefix
@@ -172,7 +173,7 @@ function describeClipUrl(string $url): array
     $host = (string) parse_url($url, PHP_URL_HOST);
     $label = rtrim((string) preg_replace('#^https?://#i', '', $url), '/');
 
-    if ($host === 'files.interclip.app') {
+    if (publicFileKey($url, $_ENV) !== null) {
         $path = (string) parse_url($url, PHP_URL_PATH);
         $fileName = rawurldecode(basename($path));
         if ($fileName !== '') {

@@ -36,3 +36,17 @@ it('falls back to the link when a files URL has no file name', function () {
         'label' => 'files.interclip.app',
     ]);
 });
+
+it('shows the file name for files in the local bucket in development', function () {
+    $env = $_ENV;
+    $_ENV = ['ENVIRONMENT' => 'development', 'FILES_UPLOAD_HOST' => '127.0.0.1:8333', 'FILES_BUCKET' => 'interclip'];
+    try {
+        expect(describeClipUrl('http://127.0.0.1:8333/interclip/a1b2c3/notes.txt'))->toBe([
+            'kind' => 'file',
+            'host' => '127.0.0.1',
+            'label' => 'notes.txt',
+        ]);
+    } finally {
+        $_ENV = $env;
+    }
+});
