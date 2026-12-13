@@ -35,7 +35,7 @@
                 <input type="hidden" name="token" value="<?= htmlspecialchars(store(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" />
                 <div class="field<?php echo $clipFailure === 'not-link' ? ' is-error' : '' ?>">
                     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
-                    <input type="text" inputmode="url" autocomplete="off" name="input" placeholder="youtu.be/dQw4w9WgXcQ" autocapitalize="off" spellcheck="false" id="search-input" maxlength="2048" value="<?php echo escapeHtml($clipInput) ?>"<?php if ($clipFailure !== null) : ?> aria-describedby="clipError"<?php endif; ?><?php if ($clipFailure === 'not-link') : ?> aria-invalid="true"<?php endif; ?> required autofocus />
+                    <input type="text" inputmode="url" autocomplete="off" name="input" placeholder="https://youtu.be/dQw4w9WgXcQ" autocapitalize="off" spellcheck="false" id="search-input" maxlength="2048" value="<?php echo escapeHtml($clipInput) ?>"<?php if ($clipFailure !== null) : ?> aria-describedby="clipError"<?php endif; ?><?php if ($clipFailure === 'not-link') : ?> aria-invalid="true"<?php endif; ?> required autofocus />
                 </div>
                 <button type="submit" class="button button--primary">Create clip</button>
                 <?php if ($clipFailure !== null) : ?>
@@ -49,12 +49,11 @@
                         </span>
                     </div>
                 <?php endif; ?>
-                <div class="clip-hint">
-                    <span>https:// is added for you</span>
-                    <?php if ($clipFailure !== 'not-link') : ?>
+                <?php if ($clipFailure !== 'not-link') : ?>
+                    <div class="clip-hint">
                         <a href="<?php echo ROOT ?>/file">Share text or a file instead</a>
-                    <?php endif; ?>
-                </div>
+                    </div>
+                <?php endif; ?>
             </form>
             <section class="recent-clips" id="recentClips" aria-labelledby="recentClipsTitle" hidden>
                 <h2 id="recentClipsTitle">Recent clips</h2>
