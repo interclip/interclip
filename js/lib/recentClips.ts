@@ -120,14 +120,12 @@ export const rememberClip = (
 // English like the rest of the page, rather than the browser's language.
 const relativeTime = new Intl.RelativeTimeFormat("en", { style: "short" });
 
-/** "Expires in 47 hr." for a fresh clip, down to "Expires in 1 min.". */
+/** "in 47 hr." for a fresh clip, down to "in 1 min.", under an Expires heading. */
 export const formatTimeLeft = (expiresAt: number, now = Date.now()) => {
   const minutes = (expiresAt - now) / 60_000;
-  const timeLeft =
-    minutes >= 60
-      ? relativeTime.format(Math.floor(minutes / 60), "hour")
-      : relativeTime.format(Math.max(1, Math.ceil(minutes)), "minute");
-  return `Expires ${timeLeft}`;
+  return minutes >= 60
+    ? relativeTime.format(Math.floor(minutes / 60), "hour")
+    : relativeTime.format(Math.max(1, Math.ceil(minutes)), "minute");
 };
 
 /** The question shown before "Remove all data" in the settings dialog. */

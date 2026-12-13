@@ -56,7 +56,10 @@
                 <?php endif; ?>
             </form>
             <section class="recent-clips" id="recentClips" aria-labelledby="recentClipsTitle" hidden>
-                <h2 id="recentClipsTitle">Recent clips</h2>
+                <div class="recent-clips-head">
+                    <h2 id="recentClipsTitle">Recent clips</h2>
+                    <span aria-hidden="true">Expires</span>
+                </div>
                 <ul id="recentClipsList"></ul>
                 <template id="recentClipTemplate">
                     <li>
@@ -64,6 +67,7 @@
                             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4 M3.5 3.8v4.6h4.6 M12 7.5V12l3 2"></path></svg>
                             <span class="recent-clip-code mono"></span>
                             <span class="recent-clip-label"></span>
+                            <span class="visually-hidden">Expires</span>
                             <span class="recent-clip-time"></span>
                         </a>
                     </li>

@@ -10,18 +10,18 @@ const HOUR = 60 * 60 * 1000;
 const now = 1_700_000_000_000;
 
 test("rounds whole hours down so a fresh clip expires in 47 hours", () => {
-  expect(formatTimeLeft(now + 48 * HOUR - 1000, now)).toBe("Expires in 47 hr.");
-  expect(formatTimeLeft(now + 31.5 * HOUR, now)).toBe("Expires in 31 hr.");
-  expect(formatTimeLeft(now + HOUR, now)).toBe("Expires in 1 hr.");
+  expect(formatTimeLeft(now + 48 * HOUR - 1000, now)).toBe("in 47 hr.");
+  expect(formatTimeLeft(now + 31.5 * HOUR, now)).toBe("in 31 hr.");
+  expect(formatTimeLeft(now + HOUR, now)).toBe("in 1 hr.");
 });
 
 test("switches to minutes in the last hour", () => {
-  expect(formatTimeLeft(now + 59 * 60 * 1000, now)).toBe("Expires in 59 min.");
-  expect(formatTimeLeft(now + 30 * 1000, now)).toBe("Expires in 1 min.");
+  expect(formatTimeLeft(now + 59 * 60 * 1000, now)).toBe("in 59 min.");
+  expect(formatTimeLeft(now + 30 * 1000, now)).toBe("in 1 min.");
 });
 
 test("never shows a negative time", () => {
-  expect(formatTimeLeft(now - HOUR, now)).toBe("Expires in 1 min.");
+  expect(formatTimeLeft(now - HOUR, now)).toBe("in 1 min.");
 });
 
 function stubSessionStorage() {
