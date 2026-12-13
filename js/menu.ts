@@ -163,9 +163,10 @@ removeBtn.onclick = () => {
 };
 
 // The receive field keeps only the code from a paste, such as " x7Kq2" or a
-// full link. The receive page has no script of its own; the server does the
-// same cleanup when JavaScript is off. This script runs before the form
-// exists, so it listens on the document.
+// full link. Setting the value here gets past the field's maxlength of 5,
+// which would otherwise cut a pasted link short. The receive page has no
+// script of its own, and this script runs before the form exists, so it
+// listens on the document.
 document.addEventListener("paste", (event) => {
   const field = event.target;
   if (!(field instanceof HTMLInputElement) || field.id !== "code") return;
