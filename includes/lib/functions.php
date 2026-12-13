@@ -256,6 +256,17 @@ function receiveFormError(string $reason, string $code, int $retryAfter = 0): st
 }
 
 /**
+ * Whether this view of /new/CODE is the first since /set created the clip, so
+ * the page adds it to recent clips only once. Clears the flag /set left.
+ */
+function isFirstViewOfNewClip(array &$session, string $code): bool
+{
+    $justCreated = ($session['new-clip'] ?? null) === $code;
+    unset($session['new-clip']);
+    return $justCreated;
+}
+
+/**
  * How long a clip has left, for its result page. Times are Unix microseconds.
  */
 function clipExpiryText(?int $expiresAt, int $now): string

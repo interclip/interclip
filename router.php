@@ -198,9 +198,7 @@ if (preg_match('#\A/new/([A-Za-z0-9]{5})\z#', $routePath, $newClip) === 1) {
         renderReceiveForm(404, $user_code, 'missing-clip');
     }
 
-    // Only the first view after creating it adds the clip to recent clips.
-    $justCreated = ($_SESSION['new-clip'] ?? null) === $user_code;
-    unset($_SESSION['new-clip']);
+    $justCreated = isFirstViewOfNewClip($_SESSION, $user_code);
     $usr = $user_code;
     $url = $clipRecord['url'];
     $expiresAt = $clipRecord['expiresAt'];
