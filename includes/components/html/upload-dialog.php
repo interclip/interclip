@@ -33,7 +33,7 @@ $errorIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
             <progress class="bar" id="progressBar" aria-label="Upload progress" value="0" max="100"></progress>
             <span class="upload-bytes" id="file-progress"></span>
         </div>
-        <p class="upload-note">Keep this tab open until it finishes.</p>
+        <p class="upload-note">Keep this tab open until it finishes. <span data-upload-skipped></span></p>
         <button type="button" class="button" id="cancel-upload">Cancel upload</button>
     </section>
 

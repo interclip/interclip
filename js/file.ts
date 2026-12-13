@@ -34,6 +34,7 @@ if (gistForm) {
     const file = new File([blob], "clip.txt", {
       type,
     });
+    selectFile(file);
     uploadFile(file);
   };
 }
@@ -69,6 +70,16 @@ const confirmUpload = (files: ArrayLike<File>) => {
   selectFile(file, others.length);
   showState("confirm");
 };
+
+// A file picked or dropped on the upload page was chosen for uploading, so it
+// starts without asking. Pastes, and drops on other pages, ask first.
+const startUpload = (files: ArrayLike<File>) => {
+  const [file, ...others] = Array.from(files);
+  if (!file) return;
+  selectFile(file, others.length);
+  uploadFile(file);
+};
+const takeFiles = dropzone ? startUpload : confirmUpload;
 
 const showError = async (message: string) => {
   fill("[data-upload-error]", describeUploadFailure(message, lastPercent));
@@ -185,8 +196,8 @@ const presignedUploadSchema = object({
   fields: catchall(object({ key: string() }), string()),
 });
 
+/** Uploads a file that selectFile() has already put in the dialog. */
 export async function uploadFile(file: File) {
-  selectFile(file);
   updatePercentage(0);
   fileProgress.textContent = "Preparing upload";
   if (file.size < 1 || file.size > fileUploadLimit) {
@@ -388,7 +399,7 @@ window.addEventListener("drop", (event) => {
   event.preventDefault();
   const data = event.dataTransfer!;
   if (kind === "file") {
-    confirmUpload(data.files);
+    takeFiles(data.files);
   } else if (clipInput) {
     const link = droppedLink((type) => data.getData(type));
     if (!link) return;
@@ -402,7 +413,7 @@ const fileInput = document.createElement("input");
 fileInput.type = "file";
 fileInput.hidden = true;
 fileInput.addEventListener("change", () => {
-  if (fileInput.files) confirmUpload(fileInput.files);
+  if (fileInput.files) takeFiles(fileInput.files);
 });
 document.body.append(fileInput);
 pickFile = () => {
