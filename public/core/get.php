@@ -36,17 +36,10 @@ if (!validateCsrfToken(csrfTokenFromRequest())) {
 $receiveError = receiveFormError($lookupError, $receiveCode, $retryAfter);
 $clip = $url !== null ? describeClipUrl($url) : null;
 
-// Text form clips are shown inline. Any storage problem falls back to the file card.
-$textClip = null;
-$textKey = $url !== null ? textClipObjectKey($url) : null;
-if ($textKey !== null) {
-  try {
-    $textClip = createUploadStorage($_ENV)->readTextPreview($textKey);
-    $clip['kind'] = 'text';
-  } catch (Throwable) {
-    $textClip = null;
-  }
-}
+// Text form clips are previewed by js/get.ts, which reads the file from its
+// public URL. Without that, or if it can't be read, the file card shows.
+$isTextClip = $url !== null && textClipObjectKey($url) !== null;
+$receivedKind = $isTextClip ? 'text' : ($clip['kind'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -56,7 +49,7 @@ if ($textKey !== null) {
   include_once "includes/header.php";
   $stylesheet = $clip !== null ? 'get' : 'receive';
   ?>
-  <title><?php echo $clip !== null ? 'Received ' . $clip['kind'] : 'Receive a clip' ?> | Interclip</title>
+  <title><?php echo $clip !== null ? 'Received ' . $receivedKind : 'Receive a clip' ?> | Interclip</title>
 
   <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/<?php echo $stylesheet ?>.css?v=<?php echo filemtime(ROOT_DIR . "/css/$stylesheet.css"); ?>">
 </head>
@@ -71,13 +64,13 @@ if ($textKey !== null) {
   <main id="maincontent" class="page rise">
     <?php if ($clip !== null) : ?>
       <div class="page-intro">
-        <h1>Received <?php echo $clip['kind'] ?></h1>
+        <h1>Received <?php echo $receivedKind ?></h1>
         <p>Saved under the code <span class="mono retrieved-code"><?php echo escapeHtml($receiveCode) ?></span></p>
       </div>
-      <?php if ($textClip !== null) : ?>
+      <?php if ($isTextClip) : ?>
         <?php include "includes/components/html/text-clip.php"; ?>
-      <?php else : ?>
-      <div class="card retrieved-card">
+      <?php endif; ?>
+      <div class="card retrieved-card" id="clipCard">
         <div class="retrieved-target">
           <span class="retrieved-icon">
             <?php if ($clip['kind'] === 'file') : ?>
@@ -110,7 +103,6 @@ if ($textKey !== null) {
           </button>
         </div>
       </div>
-      <?php endif; ?>
       <p class="page-note"><a href="<?php echo ROOT ?>/receive">Receive another clip</a></p>
     <?php else : ?>
       <div class="page-intro">
