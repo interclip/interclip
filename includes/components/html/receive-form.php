@@ -18,6 +18,7 @@ $receiveError ??= '';
                 id="code"
                 value="<?php echo escapeHtml($receiveCode) ?>"
                 maxlength="5"
+                pattern="[A-Za-z0-9]{5}"
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
