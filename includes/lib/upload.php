@@ -199,31 +199,6 @@ final class UploadStorage
         return ['Bucket' => $this->bucket, 'Key' => $grant['key'], 'UploadId' => $grant['uploadId']];
     }
 
-    /**
-     * The start of a text clip, read with a short timeout so a slow store
-     * cannot hold up the page. Throws on any storage error.
-     *
-     * @return array{text: string, truncated: bool}
-     */
-    public function readTextPreview(string $key, int $limit = TEXT_CLIP_PREVIEW_BYTES): array
-    {
-        if (preg_match(TEXT_CLIP_KEY_PATTERN, $key) !== 1) {
-            throw new InvalidArgumentException('Not a text clip.');
-        }
-        // One byte past the limit tells us whether there is more.
-        $result = $this->s3->getObject([
-            'Bucket' => $this->bucket, 'Key' => $key, 'Range' => 'bytes=0-' . $limit,
-            '@http' => ['connect_timeout' => 2, 'timeout' => 3], '@retries' => 0,
-        ]);
-        $body = (string) $result['Body'];
-        $text = substr($body, 0, $limit);
-        // Drop a multi-byte character the cut split in two.
-        if (preg_match('//u', $text) !== 1) {
-            $text = (string) preg_replace('/[\xC0-\xFF][\x80-\xBF]*$/', '', $text);
-        }
-        return ['text' => $text, 'truncated' => strlen($body) > $limit];
-    }
-
     private function objectKey(string $name): string
     {
         return 'fn' . bin2hex(random_bytes(16)) . '/' . $name;
