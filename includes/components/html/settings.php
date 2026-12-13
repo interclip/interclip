@@ -18,12 +18,12 @@
     <div class="settings-group">
         <span class="settings-label" id="themeLabel">Color scheme</span>
         <div class="seg" role="radiogroup" aria-labelledby="themeLabel">
-            <input type="radio" name="theme" id="theme-dark" value="dark">
-            <label for="theme-dark">Dark</label>
-            <input type="radio" name="theme" id="theme-light" value="light">
-            <label for="theme-light">Light</label>
             <input type="radio" name="theme" id="theme-system" value="system" checked>
             <label for="theme-system">System</label>
+            <input type="radio" name="theme" id="theme-light" value="light">
+            <label for="theme-light">Light</label>
+            <input type="radio" name="theme" id="theme-dark" value="dark">
+            <label for="theme-dark">Dark</label>
         </div>
     </div>
     <div class="settings-group settings-danger">
