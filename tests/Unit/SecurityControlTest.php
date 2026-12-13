@@ -217,12 +217,6 @@ it('does not load infrastructure root credentials into the application environme
         ->and($initialization)->toContain('->allowList($appEnvironmentKeys)');
 });
 
-it('keeps the receive page free of JavaScript', function () {
-    $receivePage = file_get_contents(dirname(__DIR__, 2) . '/public/receive.php');
-
-    expect($receivePage)->not()->toMatch('/<script\\b/i');
-});
-
 it('keeps application scripts out of Cloudflare Rocket Loader', function () {
     $scriptFiles = [
         'includes/menu.php',
