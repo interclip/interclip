@@ -185,9 +185,25 @@ function describeClipUrl(string $url): array
 }
 
 /**
+ * A URL's host with its port, like the browser's URL.host: lowercase, and
+ * without the scheme's default port. Null if the URL has no host.
+ */
+function urlHost(string $url): ?string
+{
+    $parts = parse_url($url);
+    if (!is_array($parts) || !isset($parts['host'])) {
+        return null;
+    }
+    $defaultPort = ['http' => 80, 'https' => 443][strtolower($parts['scheme'] ?? '')] ?? null;
+    $port = isset($parts['port']) && $parts['port'] !== $defaultPort ? ':' . $parts['port'] : '';
+    return strtolower($parts['host']) . $port;
+}
+
+/**
  * The clip code in what was typed or pasted into the receive field: spaces are
- * dropped, and a full link such as interclip.app/x7Kq2 gives its last path part.
- * The result still needs isValidClipCode().
+ * dropped, and a link to this site such as interclip.app/x7Kq2 gives its last
+ * path part. Links elsewhere are left as they are. The result still needs
+ * isValidClipCode().
  */
 function clipCodeFromInput(string $input): string
 {
@@ -196,7 +212,13 @@ function clipCodeFromInput(string $input): string
         return $input;
     }
 
-    $path = (string) preg_replace('/[?#].*\z/s', '', $input);
+    $url = preg_match('#\A[a-z][a-z\d+.-]*://#i', $input) === 1 ? $input : 'https://' . $input;
+    $host = urlHost($url);
+    if ($host === null || $host !== urlHost((string) ($_ENV['APP_URL'] ?? ''))) {
+        return $input;
+    }
+
+    $path = (string) parse_url($url, PHP_URL_PATH);
     $parts = explode('/', rtrim($path, '/'));
     return (string) end($parts);
 }
