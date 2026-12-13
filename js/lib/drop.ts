@@ -13,7 +13,10 @@ export function dragKind(
   return null;
 }
 
-/** The first link in a dropped URI list; lines starting with # are comments. */
+/**
+ * The first link in a dropped URI list; lines starting with # are comments
+ * (https://www.rfc-editor.org/rfc/rfc2483.html#section-5).
+ */
 export function droppedLink(getData: (type: string) => string): string | null {
   const link = getData("text/uri-list")
     .split(/\r?\n/)
