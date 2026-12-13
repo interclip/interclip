@@ -9,5 +9,8 @@ export const pageTokenExpired = (
 ) => now >= loadedAt + expiresInSeconds * 1000 - REQUEST_MARGIN_MS;
 
 /** The home page with a link already in the box and a fresh token. */
-export const createCodeHref = (root: string, url: string) =>
-  `${root}/?link=${encodeURIComponent(url)}`;
+export const createCodeHref = (root: string, url: string) => {
+  const home = new URL(`${root}/`, location.origin);
+  home.search = new URLSearchParams({ link: url }).toString();
+  return home.href;
+};
