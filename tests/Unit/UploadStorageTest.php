@@ -98,9 +98,8 @@ it('allows a loopback port only in development and keeps hosted storage on HTTPS
         ->and(uploadOrigin(['FILES_UPLOAD_HOST' => 'storage.example.com']))->toBe('https://storage.example.com');
 });
 
-it('signs downloads for the private local bucket', function () {
-    $storage = new UploadStorage(uploadTestClient(), 'test-bucket', true);
-    $post = $storage->presignSmallFile('clip.txt', 'text/plain', 10);
-    expect(parse_url($post['downloadUrl'], PHP_URL_PATH))->toBe('/test-bucket/' . $post['fields']['key'])
-        ->and(parse_url($post['downloadUrl'], PHP_URL_QUERY))->toContain('X-Amz-Signature=');
+it('uses the local bucket for development downloads and the public file host elsewhere', function () {
+    $local = ['ENVIRONMENT' => 'development', 'FILES_UPLOAD_HOST' => '127.0.0.1:8333', 'FILES_BUCKET' => 'interclip'];
+    expect(publicFilesBase($local))->toBe('http://127.0.0.1:8333/interclip')
+        ->and(publicFilesBase([]))->toBe('https://files.interclip.app');
 });

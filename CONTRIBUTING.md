@@ -16,8 +16,9 @@ docker compose -f compose.local.yaml up -d --build
 
 Open <http://localhost:8081>. This local stack builds Apache/PHP 8.5 and frontend
 assets and starts MySQL, Redis, and SeaweedFS. Open <http://localhost:8081/file>
-to upload to the private local `interclip` bucket. Objects persist in the
-`s3_data` volume. Local downloads use per-object links valid for five days.
+to upload to the local `interclip` bucket. Objects persist in the
+`s3_data` volume. Anyone with a local object URL can download it. Uploading
+and listing objects require credentials.
 Both the web and S3 ports bind to loopback. Set `INTERCLIP_PORT` (default
 8081) and `INTERCLIP_S3_PORT` (default 8333) to select different ports.
 The existing `docker-compose.yaml` remains a database-only setup.

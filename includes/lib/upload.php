@@ -71,7 +71,7 @@ function createUploadStorage(array $env): UploadStorage
         'retries' => 2,
         'request_checksum_calculation' => 'when_required',
         'response_checksum_validation' => 'when_required',
-    ]), $config['bucket'], str_starts_with($config['origin'], 'http://'));
+    ]), $config['bucket']);
 }
 
 // The SDK normally omits Content-Length from signatures. Bind it for browser
@@ -107,7 +107,7 @@ final class StoragePostObjectV4 extends PostObjectV4
 
 final class UploadStorage
 {
-    public function __construct(private S3ClientInterface $s3, private string $bucket, private bool $signDownloads = false)
+    public function __construct(private S3ClientInterface $s3, private string $bucket)
     {
     }
 
@@ -122,17 +122,7 @@ final class UploadStorage
             ['bucket' => $this->bucket], ['eq', '$key', $key], ['eq', '$Content-Type', $type],
             ['content-length-range', $size, $size],
         ], '+15 minutes');
-        return ['url' => $post->getFormAttributes()['action'], 'fields' => $post->getFormInputs()] + $this->downloadFields($key);
-    }
-
-    /** Local buckets are private. Hosted deployments use their existing public file origin. */
-    public function downloadFields(string $key): array
-    {
-        if (!$this->signDownloads) {
-            return [];
-        }
-        $get = $this->s3->getCommand('GetObject', ['Bucket' => $this->bucket, 'Key' => $key]);
-        return ['downloadUrl' => (string) $this->s3->createPresignedRequest($get, '+5 days')->getUri()];
+        return ['url' => $post->getFormAttributes()['action'], 'fields' => $post->getFormInputs()];
     }
 
     public function startMultipart(string $name, string $type, int $size, bool $authenticated, int $now): array

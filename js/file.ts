@@ -1,11 +1,10 @@
-import { FILES_BASE_URL, uploadMultipart } from "./lib/multipart-upload";
+import { fileDownloadUrl, uploadMultipart } from "./lib/multipart-upload";
 import { a11yClick, alertUser } from "./ui-helpers";
 import { formatBytes } from "./lib/utils";
 import { initTabs } from "./lib/tabs";
 import {
   catchall,
   object,
-  optional,
   pipe,
   refine,
   string,
@@ -144,7 +143,6 @@ const presignedUploadSchema = object({
       }),
     ),
   ),
-  downloadUrl: optional(urlSchema()),
   fields: catchall(object({ key: string() }), string()),
 });
 
@@ -279,7 +277,7 @@ export async function uploadFile(file: File) {
       );
     }
 
-    const { url, fields, downloadUrl } = presignedUpload.data;
+    const { url, fields } = presignedUpload.data;
     const formData = new FormData();
 
     Object.entries({ ...fields, file }).forEach(([key, value]) => {
@@ -313,10 +311,7 @@ export async function uploadFile(file: File) {
       if (status >= 400) {
         showError(`Upload failed with HTTP ${status}`);
       } else {
-        const [prefix, ...key] = fields.key.split("/");
-        showCode(
-          downloadUrl ?? `${FILES_BASE_URL}/${prefix}/${encodeURIComponent(key.join("/"))}`,
-        );
+        showCode(fileDownloadUrl(fields.key));
       }
     };
 

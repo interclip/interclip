@@ -9,6 +9,7 @@ function setup(
   size: number,
   { failPart = false, loseCompletion = false, abortOnPut = false } = {},
 ) {
+  vi.stubGlobal("publicFilesBase", "https://files.interclip.app");
   const controller = new AbortController();
   const calls: { action: string; firstPart?: number }[] = [];
   const puts: { method: string; url: string; size: number }[] = [];

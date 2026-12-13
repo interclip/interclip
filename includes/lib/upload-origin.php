@@ -15,3 +15,12 @@ function uploadOrigin(array $env): ?string
     }
     return 'https://' . $host;
 }
+
+function publicFilesBase(array $env): string
+{
+    $origin = uploadOrigin($env);
+    if ($origin !== null && str_starts_with($origin, 'http://')) {
+        return $origin . '/' . rawurlencode($env['FILES_BUCKET']);
+    }
+    return 'https://files.interclip.app';
+}
