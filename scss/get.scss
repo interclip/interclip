@@ -41,8 +41,12 @@
   color: var(--card-muted);
 }
 
+// Links can be kilobytes long; the full one is still behind Open and Copy link.
 .retrieved-card .retrieved-label {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.35;
