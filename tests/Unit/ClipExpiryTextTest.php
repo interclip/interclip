@@ -13,5 +13,7 @@ it('says when a clip expires on its result page', function (?int $expiresAt, str
     'minutes' => [NOW + 25 * 60_000_000, 'Expires in 25 minutes'],
     'one minute' => [NOW + 61_000_000, 'Expires in 1 minute'],
     'seconds left' => [NOW + 5_000_000, 'Expires in 1 minute'],
+    'just expired' => [NOW, 'Expired'],
+    'past expiry' => [NOW - 5 * 60_000_000, 'Expired'],
     'never' => [null, 'Does not expire'],
 ]);

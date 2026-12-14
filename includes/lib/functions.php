@@ -293,6 +293,12 @@ function clipExpiryText(?int $expiresAt, int $now): string
         return 'Does not expire';
     }
 
+    // Expired rows are cleaned up hourly, so a lookup racing the expiry or a
+    // clock drift between PHP and the database can still land here.
+    if ($expiresAt <= $now) {
+        return 'Expired';
+    }
+
     $minutes = max(1, (int) round(($expiresAt - $now) / 60_000_000));
     if ($minutes < 60) {
         return 'Expires in ' . $minutes . ($minutes === 1 ? ' minute' : ' minutes');
