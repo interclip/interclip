@@ -1,6 +1,6 @@
 import { alertUser } from "./ui-helpers";
 import { createThemeController } from "./lib/theme";
-import { clipCodeFromInput, foreignLink } from "./lib/clipCode";
+import { foreignLink, pastedCode } from "./lib/clipCode";
 import { createCodeHref } from "./lib/pageToken";
 import {
   RECENT_CLIPS_CHANGED,
@@ -171,11 +171,11 @@ removeForm.addEventListener("submit", () => {
 });
 
 // The receive field keeps only the code from a paste, such as " x7Kq2" or an
-// Interclip link. Setting the value here gets past the field's maxlength of 5,
-// which would otherwise cut a pasted link short. A link to another site is not
-// a code, so the form offers to make a clip of it instead. The receive page has
-// no script of its own, and this script runs before the form exists, so it
-// listens on the document.
+// Interclip link. The field's maxlength of 5 would cut a pasted link short, so
+// the value is set here, and cut to fit only once the code is taken out. A
+// link to another site is not a code, so the form offers to make a clip of it
+// instead. The receive page has no script of its own, and this script runs
+// before the form exists, so it listens on the document.
 const isCodeField = (target: EventTarget | null): target is HTMLInputElement =>
   target instanceof HTMLInputElement && target.id === "code";
 
@@ -195,7 +195,8 @@ document.addEventListener("paste", (event) => {
   event.preventDefault();
   const link = foreignLink(pasted);
   offerClip(link);
-  if (link === null) event.target.value = clipCodeFromInput(pasted);
+  if (link === null)
+    event.target.value = pastedCode(pasted, event.target.maxLength);
 });
 
 document.addEventListener("input", (event) => {

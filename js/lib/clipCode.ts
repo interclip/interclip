@@ -30,3 +30,12 @@ export function foreignLink(input: string): string | null {
   const url = asUrl(compact);
   return url && url.host !== location.host ? compact : null;
 }
+
+/**
+ * What a paste puts in the code field. Setting the value from script skips
+ * the field's maxlength, so the code is cut to fit the way the browser would
+ * cut a typed or natively pasted one.
+ */
+export function pastedCode(input: string, maxLength: number): string {
+  return clipCodeFromInput(input).slice(0, maxLength);
+}
