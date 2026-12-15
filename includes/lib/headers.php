@@ -21,6 +21,8 @@ $uploadOrigin = uploadOrigin($_ENV);
 if ($uploadOrigin !== null && filter_var($_ENV['FILE_UPLOAD_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
     $connectSources[] = $uploadOrigin;
 }
+// Text clips are previewed with a Range request to their public URL.
+$connectSources = array_values(array_unique([...$connectSources, ...publicFileOrigins($_ENV)]));
 $contentSecurityPolicy = implode('; ', [
     "default-src 'self'",
     "base-uri 'none'",

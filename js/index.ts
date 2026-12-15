@@ -1,56 +1,41 @@
 import "./file";
-import { getRecentlyMadeClipEntries, isClipCode } from "./lib/recentClips";
-const historyBtn = document.getElementById(
-  "recentClipsButton",
-) as HTMLButtonElement;
-const selectDropdown = document.getElementById(
-  "recentClips",
-) as HTMLSelectElement;
+import {
+  RECENT_CLIPS_CHANGED,
+  formatTimeLeft,
+  getRecentlyMadeClipEntries,
+} from "./lib/recentClips";
+import { linkFromFragment } from "./lib/pageToken";
 
-function setHistoryOpen(open: boolean) {
-  selectDropdown.classList.toggle("hidden", !open);
-  historyBtn.setAttribute("aria-expanded", String(open));
-}
+const section = document.getElementById("recentClips") as HTMLElement;
+const list = document.getElementById("recentClipsList") as HTMLUListElement;
+const template = document.getElementById(
+  "recentClipTemplate",
+) as HTMLTemplateElement;
 
-window.addEventListener("click", (event) => {
-  const target = event.target as Node;
-  if (!selectDropdown.contains(target) && !historyBtn.contains(target)) {
-    setHistoryOpen(false);
+const renderRecentClips = () => {
+  list.replaceChildren();
+  for (const clip of getRecentlyMadeClipEntries()) {
+    const item = template.content.cloneNode(true) as DocumentFragment;
+    item.querySelector("a")!.href = `${root}/${encodeURIComponent(clip.code)}`;
+    item.querySelector(".recent-clip-code")!.textContent = clip.code;
+    item.querySelector(".recent-clip-label")!.textContent = clip.label ?? "";
+    item.querySelector(".recent-clip-time")!.textContent = formatTimeLeft(
+      clip.expiresAt,
+    );
+    list.append(item);
   }
-});
-
-historyBtn.addEventListener("click", () => {
-  const open = selectDropdown.classList.contains("hidden");
-  setHistoryOpen(open);
-  if (open) selectDropdown.focus();
-});
-
-selectDropdown.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    setHistoryOpen(false);
-    historyBtn.focus();
-  }
-});
-
-selectDropdown.addEventListener("blur", (event) => {
-  if (event.relatedTarget !== historyBtn) setHistoryOpen(false);
-});
-
-selectDropdown.onchange = () => {
-  const selectedCode = selectDropdown.value;
-  if (isClipCode(selectedCode)) {
-    location.assign(`${root}/${encodeURIComponent(selectedCode)}`);
-  }
+  section.hidden = list.childElementCount === 0;
 };
 
-const recentlyMade = getRecentlyMadeClipEntries();
+renderRecentClips();
+// Settings can remove the clips while this page is open.
+document.addEventListener(RECENT_CLIPS_CHANGED, renderRecentClips);
 
-if (recentlyMade.length > 0) {
-  historyBtn.classList.remove("hidden");
-  for (const clip of recentlyMade) {
-    const option = document.createElement("option");
-    option.value = clip.code;
-    option.innerText = clip.code;
-    selectDropdown.append(option);
-  }
+// The upload dialog's "Create code" hands a link over in the fragment. Put it
+// in the box, then drop it from the address so a reload or share leaves it out.
+const handedOver = linkFromFragment(location.hash);
+const clipInput = document.getElementById("search-input");
+if (handedOver !== null && clipInput instanceof HTMLInputElement) {
+  clipInput.value = handedOver;
+  history.replaceState(null, "", location.pathname + location.search);
 }

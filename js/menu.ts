@@ -1,5 +1,12 @@
 import { alertUser } from "./ui-helpers";
 import { createThemeController } from "./lib/theme";
+import { foreignLink, pastedCode } from "./lib/clipCode";
+import { createCodeHref } from "./lib/pageToken";
+import {
+  RECENT_CLIPS_CHANGED,
+  getRecentlyMadeClipEntries,
+  removeDataPrompt,
+} from "./lib/recentClips";
 
 // Get the modal
 const settingsModal = document.getElementById(
@@ -9,28 +16,17 @@ const settingsModal = document.getElementById(
 // Get the button that opens the modal
 const btn = document.getElementById("triggerModal")!;
 
-// The delete data button
-const removeBtn = document.getElementById("removeData")!;
+// The form that confirms removing all data
+const removeForm = document.getElementById("removeData") as HTMLFormElement;
 
-// Get the toggle checkbox
-const colorSchemePreference = document.getElementById(
-  "slct",
-) as HTMLSelectElement;
+const removeConfirm = document.getElementById(
+  "removeConfirm",
+) as HTMLDetailsElement;
 
 const theme = createThemeController(
-  colorSchemePreference,
+  settingsModal.querySelectorAll<HTMLInputElement>("input[name=theme]"),
   document.getElementById("darkTheme") as HTMLLinkElement,
 );
-
-// Get the system value
-const systemOpt = document.getElementById("systemOption") as HTMLInputElement;
-
-const userAgent = navigator.userAgent.toLowerCase();
-
-const isTablet =
-  /(ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk|(puffin(?!.*(IP|AP|WP))))/.test(
-    userAgent,
-  );
 
 declare global {
   const isAdmin: boolean;
@@ -48,11 +44,6 @@ if (isAdmin) {
 
   adminBar.style.display = localStorage.getItem("adminBarVisible") || "flex";
 }
-
-const isPhone = !isTablet
-  ? "ontouchstart" in document.documentElement &&
-    /mobi/i.test(navigator.userAgent)
-  : false;
 
 function showPaintTimings() {
   if (!isAdmin) {
@@ -100,9 +91,16 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
 
 /* Initialization */
 
-systemOpt.innerText = systemOpt.innerText += ` ${
-  isTablet ? "📱" : isPhone ? "📱" : "💻"
-}`;
+// Count the clips only when asked, so the number is current.
+removeConfirm.addEventListener("toggle", () => {
+  if (!removeConfirm.open) return;
+  document.getElementById("removePrompt")!.textContent = removeDataPrompt(
+    getRecentlyMadeClipEntries().length,
+  );
+});
+settingsModal.addEventListener("close", () => {
+  removeConfirm.open = false;
+});
 
 if (!window["shownConsoleNotice"]) {
   console.log(
@@ -121,23 +119,6 @@ if (!window["shownConsoleNotice"]) {
 }
 
 if (loggedIn && isAdmin) {
-  const userGreeting = document.getElementById("user-greet");
-  const logoutButton = document.getElementById("logout-button");
-
-  if (userGreeting && logoutButton) {
-    userGreeting.addEventListener("focusin", () => {
-      // Shift focus from itself to Log out action button
-      logoutButton.focus();
-      logoutButton.style.display = "inline-block";
-      userGreeting.tabIndex = -1;
-    });
-
-    logoutButton.addEventListener("blur", () => {
-      userGreeting.tabIndex = 0;
-      logoutButton.style.display = ""; // Reset display back to being hidden
-    });
-  }
-
   document.addEventListener("keydown", (e) => {
     if (e.shiftKey && e.key.toLowerCase() === "b") {
       e.preventDefault();
@@ -169,22 +150,58 @@ if (loggedIn && isAdmin) {
   });
 }
 
-removeBtn.onclick = () => {
+// The form's method="dialog" closes Settings, which returns focus to the cog.
+// The toast waits for that, so it shows outside the modal.
+removeForm.addEventListener("submit", () => {
   localStorage.clear();
   sessionStorage.clear();
   theme.reset();
+  document.dispatchEvent(new Event(RECENT_CLIPS_CHANGED));
 
-  // Return focus to the cog and show feedback outside the modal.
-  settingsModal.close();
-  alertUser({
-    icon: "success",
-    title: "All local data has been deleted",
-    toast: true,
-  });
+  settingsModal.addEventListener(
+    "close",
+    () =>
+      alertUser({
+        icon: "success",
+        title: "All local data has been deleted",
+        toast: true,
+      }),
+    { once: true },
+  );
+});
+
+// The receive field keeps only the code from a paste, such as " x7Kq2" or an
+// Interclip link. The field's maxlength of 5 would cut a pasted link short, so
+// the value is set here, and cut to fit only once the code is taken out. A
+// link to another site is not a code, so the form offers to make a clip of it
+// instead. The receive page has no script of its own, and this script runs
+// before the form exists, so it listens on the document.
+const isCodeField = (target: EventTarget | null): target is HTMLInputElement =>
+  target instanceof HTMLInputElement && target.id === "code";
+
+const offerClip = (link: string | null) => {
+  const offer = document.getElementById("foreignLink");
+  if (!offer) return;
+  offer.hidden = link === null;
+  if (link !== null) {
+    offer.querySelector("a")!.href = createCodeHref(root, link);
+  }
 };
 
-(document.getElementById("settingsControls") as HTMLFieldSetElement).disabled =
-  false;
+document.addEventListener("paste", (event) => {
+  if (!isCodeField(event.target)) return;
+  const pasted = event.clipboardData?.getData("text");
+  if (pasted === undefined) return;
+  event.preventDefault();
+  const link = foreignLink(pasted);
+  offerClip(link);
+  if (link === null)
+    event.target.value = pastedCode(pasted, event.target.maxLength);
+});
+
+document.addEventListener("input", (event) => {
+  if (isCodeField(event.target)) offerClip(null);
+});
 
 window.addEventListener("load", () => {
   showPaintTimings();

@@ -1,56 +1,42 @@
-@import "globals";
+@import "prose";
 @import "avatars";
 
-a {
-  color: white;
-}
-
-h1 {
-  margin-bottom: 3rem;
-  font-size: 3rem;
-}
-
-h2 {
-  font-size: 2rem;
-}
-
-p,
-#facts {
-  font-size: 1.3em;
-}
-
-body {
-  text-align: left;
-  min-height: 100vh;
+.facts {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+
+  div {
+    flex: 1 1 200px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--page-tile);
+  }
+
+  dt {
+    font-size: 13px;
+    color: var(--page-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
 }
 
-main {
-  margin: auto;
-  width: 30rem;
-  max-width: 90vw;
+.changelog {
+  font-size: 14px;
 }
 
-.madeBy {
-  text-transform: uppercase;
-  font-size: 1.2rem;
-  display: flex;
-  justify-content: center;
+.prose .made-by {
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  position: sticky;
-  width: 100%;
-  background: #262626;
-}
-
-.madeBy > a {
-  font-weight: 600;
-  color: black;
-  text-decoration: none;
-}
-
-.madeBy > a > img {
-  border-radius: 250px;
-  width: 2rem;
-  margin-top: 8px;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--page-muted);
 }

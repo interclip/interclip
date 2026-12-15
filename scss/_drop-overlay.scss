@@ -1,0 +1,59 @@
+/* Shown while a file or link is dragged over the page
+   (includes/components/html/drop-overlay.php). Dark in both themes. */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  padding: 12px;
+  background: rgba(18, 18, 18, 0.9);
+  animation: fade 150ms ease both;
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* Drags are handled on the window; the overlay only shows the message. */
+  * {
+    pointer-events: none;
+  }
+}
+
+.drop-frame {
+  box-sizing: border-box;
+  height: 100%;
+  border: 2px dashed #56a0fa;
+  border-radius: 16px;
+  color: #fff;
+  text-align: center;
+}
+
+.drop-message {
+  display: none;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+
+  .drop-overlay[data-kind="file"] &[data-for="file"],
+  .drop-overlay[data-kind="link"] &[data-for="link"] {
+    display: flex;
+  }
+
+  svg {
+    margin-bottom: 8px;
+    color: #56a0fa;
+  }
+
+  strong {
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  span {
+    font-size: 15px;
+    color: #c4c4c4;
+  }
+}

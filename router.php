@@ -18,14 +18,43 @@ function startBrowserSession(): void
     startSecureSession();
 }
 
-function renderRouteError(int $status): never
+/**
+ * A page explaining an error. $copy overrides the title and message for the
+ * status; $actions picks the buttons under it: home, login or logout.
+ *
+ * The locals set here are read by includes/error.php, which PHPMD cannot see.
+ *
+ * @param array{0: string, 1: string}|null $copy
+ * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+ */
+function renderRouteError(int $status, ?array $copy = null, string $actions = 'home'): never
 {
     global $conn, $isStaff, $user;
 
     http_response_code($status);
     $statusCode = $status;
+    $errorCopy = $copy;
+    $errorActions = $actions;
     startBrowserSession();
     require ROOT_DIR . '/includes/error.php';
+    exit;
+}
+
+/**
+ * The receive form with a short link's code ready to fix and why it failed.
+ * The locals set here are read by public/receive.php, which PHPMD cannot see.
+ *
+ * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+ */
+function renderReceiveForm(int $status, string $code, string $reason, int $retryAfter = 0): never
+{
+    global $conn, $isStaff, $user;
+
+    http_response_code($status);
+    startBrowserSession();
+    $receiveCode = $code;
+    $receiveError = receiveFormError($reason, $code, $retryAfter);
+    require ROOT_DIR . '/public/receive.php';
     exit;
 }
 
@@ -149,6 +178,31 @@ if ($routePath === '/api/admin/file-stats') {
     exit;
 }
 
+// A clip's result page. /set redirects here after saving, so reloading or
+// bookmarking it shows the clip again instead of resubmitting the form.
+if (preg_match('#\A/new/([A-Za-z0-9]{5})\z#', $routePath, $newClip) === 1) {
+    if ($effectiveMethod !== 'GET') {
+        rejectHtmlMethod(['GET', 'HEAD']);
+    }
+
+    startBrowserSession();
+    $user_code = $newClip[1];
+    require_once ROOT_DIR . '/includes/lib/functions.php';
+    require ROOT_DIR . '/includes/components/get.php';
+    [$clipRecord, $limited] = withRateLimitCaught(fn () => lookupClip($user_code));
+    if ($clipRecord === null) {
+        $miss = clipMissResponse($limited);
+        renderReceiveForm($miss['status'], $user_code, $miss['reason'], $miss['retryAfter']);
+    }
+
+    $justCreated = isFirstViewOfNewClip($_SESSION, $user_code);
+    $usr = $user_code;
+    $url = $clipRecord['url'];
+    $expiresAt = $clipRecord['expiresAt'];
+    require ROOT_DIR . '/public/new.php';
+    exit;
+}
+
 $clipCode = trim($routePath, '/');
 if (isValidClipCode($clipCode)) {
     if ($effectiveMethod !== 'GET') {
@@ -158,12 +212,13 @@ if (isValidClipCode($clipCode)) {
     $user_code = $clipCode;
     require_once ROOT_DIR . '/includes/lib/functions.php';
     require ROOT_DIR . '/includes/components/get.php';
-    $url = lookupClipUrl($user_code);
+    [$url, $limited] = withRateLimitCaught(fn () => lookupClipUrl($user_code));
     if ($url !== null) {
         reDir($url);
     }
 
-    renderRouteError(404);
+    $miss = clipMissResponse($limited);
+    renderReceiveForm($miss['status'], $user_code, $miss['reason'], $miss['retryAfter']);
 }
 
 renderRouteError(404);

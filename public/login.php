@@ -26,8 +26,7 @@ if ($usesOidc) {
         clearOidcLoginAttempt();
         unset($_SESSION['oidc_identity']);
         error_log('OIDC authentication failed (' . $error::class . ').');
-        http_response_code(401);
-        exit('Authentication failed. Please try logging in again.');
+        renderRouteError(401, null, 'login');
     }
 }
 

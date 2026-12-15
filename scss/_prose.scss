@@ -1,0 +1,51 @@
+/* Text pages (About, Privacy): a narrow column of sections on the page
+   background, each with a heading and a line above it. */
+.prose {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px 24px 40px;
+
+  @media (max-width: 480px) {
+    padding: 32px 16px 32px;
+  }
+
+  h1 {
+    margin: 0;
+    padding-bottom: 24px;
+    font-size: 40px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+
+    @media (max-width: 480px) {
+      font-size: 32px;
+    }
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px 0;
+    border-top: 1px solid var(--page-line);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--page-muted);
+  }
+
+  a {
+    color: var(--page-link);
+  }
+}

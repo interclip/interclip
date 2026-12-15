@@ -2,74 +2,119 @@
 include_once 'includes/lib/init.php';
 include_once 'includes/lib/headers.php';
 include_once 'includes/anti-csrf.php';
+include_once 'includes/lib/functions.php';
+include_once 'includes/lib/upload.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
-validate();
-
-$user_code = isset($_POST['user']) && is_string($_POST['user']) ? trim($_POST['user']) : '';
+$receiveCode = isset($_POST['clip_code']) && is_string($_POST['clip_code']) ? clipCodeFromInput($_POST['clip_code']) : '';
 $lookupError = '';
+$retryAfter = 0;
 $url = null;
-if ($user_code === '') {
+if (!validateCsrfToken(csrfTokenFromRequest())) {
+  // The form is shown again with a fresh token and the code kept.
+  $lookupError = 'expired';
+  http_response_code(403);
+} elseif ($receiveCode === '') {
   $lookupError = 'missing';
   http_response_code(400);
-} elseif (!isValidClipCode($user_code)) {
+} elseif (!isValidClipCode($receiveCode)) {
   $lookupError = 'invalid';
   http_response_code(400);
 } else {
   include_once "includes/components/get.php";
-  $url = lookupClipUrl($user_code);
-  if ($url === null) {
+  [$url, $limited] = withRateLimitCaught(fn () => lookupClipUrl($receiveCode));
+  if ($limited !== null) {
+    // The limiter has set the status and Retry-After header.
+    [$status, $retryAfter] = $limited;
+    $lookupError = $status === 429 ? 'busy' : 'unavailable';
+  } elseif ($url === null) {
     $lookupError = 'missing-clip';
     http_response_code(404);
   }
 }
+
+$receiveError = receiveFormError($lookupError, $receiveCode, $retryAfter);
+$clip = $url !== null ? describeClipUrl($url) : null;
+
+// Text form clips are previewed by js/get.ts, which reads the file from its
+// public URL. Without that, or if it can't be read, the file card shows.
+$isTextClip = $url !== null && textClipObjectKey($url) !== null;
+$receivedKind = $isTextClip ? 'text' : ($clip['kind'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <?php
-        include_once "includes/header.php";
+  include_once "includes/header.php";
+  $stylesheet = $clip !== null ? 'get' : 'receive';
   ?>
-  <title>Get your link | Interclip</title>
+  <title><?php echo $clip !== null ? 'Received ' . $receivedKind : 'Receive a clip' ?> | Interclip</title>
 
-  <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/get.css?v=<?php echo filemtime(ROOT_DIR . '/css/get.css'); ?>">
+  <link rel="stylesheet" type="text/css" href="<?php echo ROOT ?>/css/<?php echo $stylesheet ?>.css?v=<?php echo filemtime(ROOT_DIR . "/css/$stylesheet.css"); ?>">
 </head>
 
 <body>
+  <a class="skip-link" href="#maincontent">Skip to main</a>
 
   <?php
   include_once "includes/menu.php";
   ?>
 
-  <div id="fullscreen">
-    <div class="fullscreen-content" id="resultSec">
-
-      <div class="title">
-        <?php if ($url !== null) : ?>
-          <h1>
-            <?php if (isSafeNavigationUri($url)) : ?>
-              <a id="urlLink" href="<?php echo escapeHtml($url); ?>"><?php echo escapeHtml($url); ?></a>
-            <?php else : ?>
-              <span id="urlLink"><?php echo escapeHtml($url); ?></span>
-            <?php endif; ?>
-          </h1>
-          <?php
-          echo "<p>is the <span id='clipType'>URL</span> behind <code>" . escapeHtml($user_code) . "</code></p>";
-          ?>
-          <img id="imgShow">
-          <div id="output"> </div>
-        <?php elseif ($lookupError === 'missing-clip') : ?>
-          <p>There was no URL found for the code <?php echo escapeHtml($user_code) ?></p>
-        <?php elseif ($lookupError === 'invalid') : ?>
-          <p>The supplied clip code is invalid.</p>
-        <?php else : ?>
-          <p>No clip code was supplied.</p>
-        <?php endif; ?>
+  <main id="maincontent" class="page rise">
+    <?php if ($clip !== null) : ?>
+      <div class="page-intro">
+        <h1>Received <?php echo $receivedKind ?></h1>
+        <p>Saved under the code <span class="mono retrieved-code"><?php echo escapeHtml($receiveCode) ?></span></p>
       </div>
-    </div>
-  </div>
-  <script data-cfasync="false" src="<?php echo ROOT ?>/out/get.js"></script>
+      <?php if ($isTextClip) : ?>
+        <?php include "includes/components/html/text-clip.php"; ?>
+      <?php endif; ?>
+      <div class="card retrieved-card" id="clipCard">
+        <div class="retrieved-target">
+          <span class="retrieved-icon">
+            <?php if ($clip['kind'] === 'file') : ?>
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z M14 3v4h4"/></svg>
+            <?php else : ?>
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+            <?php endif; ?>
+          </span>
+          <div class="retrieved-text">
+            <?php if ($clip['host'] !== '') : ?>
+              <div class="retrieved-host"><?php echo escapeHtml($clip['host']) ?></div>
+            <?php endif; ?>
+            <?php if (isSafeNavigationUri($url)) : ?>
+              <a class="retrieved-label" href="<?php echo escapeHtml($url) ?>"><?php echo escapeHtml($clip['label']) ?></a>
+            <?php else : ?>
+              <span class="retrieved-label"><?php echo escapeHtml($clip['label']) ?></span>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="retrieved-actions">
+          <?php if (isSafeNavigationUri($url)) : ?>
+            <a class="button button--primary button--large" href="<?php echo escapeHtml($url) ?>">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6 M20 4l-9 9 M19 14v6H4V5h6"/></svg>
+              <?php echo $clip['kind'] === 'file' ? 'Download file' : 'Open link' ?>
+            </a>
+          <?php endif; ?>
+          <button type="button" class="button button--large js-only" data-copy="<?php echo escapeHtml($url) ?>">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v11H9z M5 15V4h10"/></svg>
+            Copy link
+          </button>
+        </div>
+      </div>
+      <p class="page-note"><a href="<?php echo ROOT ?>/receive">Receive another clip</a></p>
+    <?php else : ?>
+      <div class="page-intro">
+        <h1>Receive a clip</h1>
+        <p>Type or paste the 5-character code.</p>
+      </div>
+      <?php include "includes/components/html/receive-form.php"; ?>
+    <?php endif; ?>
+  </main>
+  <?php if ($clip !== null) : ?>
+    <script data-cfasync="false" src="<?php echo ROOT ?>/out/get.js"></script>
+  <?php endif; ?>
 </body>
 
 </html>

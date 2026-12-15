@@ -11,12 +11,15 @@ function parseTheme(value: string | null): Theme {
   return result.success ? result.data : "system";
 }
 
+/** Drives the Dark / Light / System radio buttons in the settings dialog. */
 export function createThemeController(
-  select: HTMLSelectElement,
+  radios: ArrayLike<HTMLInputElement>,
   stylesheet: HTMLLinkElement,
 ) {
   function apply(theme: Theme) {
-    select.value = theme;
+    for (const radio of Array.from(radios)) {
+      radio.checked = radio.value === theme;
+    }
     stylesheet.media =
       theme === "system"
         ? "(prefers-color-scheme: dark)"
@@ -33,16 +36,18 @@ export function createThemeController(
   }
   apply(parseTheme(saved));
 
-  select.addEventListener("change", () => {
-    const theme = parseTheme(select.value);
-    apply(theme);
-    try {
-      if (theme === "system") localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey, theme);
-    } catch {
-      // The preference applies to this page even if it cannot be saved.
-    }
-  });
+  for (const radio of Array.from(radios)) {
+    radio.addEventListener("change", () => {
+      const theme = parseTheme(radio.value);
+      apply(theme);
+      try {
+        if (theme === "system") localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, theme);
+      } catch {
+        // The preference applies to this page even if it cannot be saved.
+      }
+    });
+  }
 
   return { reset: () => apply("system") };
 }

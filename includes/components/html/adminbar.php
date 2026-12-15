@@ -36,10 +36,10 @@ $currBranch = trim((string) ($_ENV['APP_BRANCH'] ?? 'main')) ?: 'main';
     </span>
     <span class="lg">PHP <?php echo phpversion(); ?></span>
     <span class="lg">Memory: <?php echo formatBytes(memory_get_usage()) ?></span>
-    <span class="ending lg" tabindex="0" id="user-greet">
-      Hi, <?php echo escapeHtml($user["name"] ?? $user["nickname"] ?? 'there') ?>
+    <span class="ending" id="user-greet">
+      <span class="lg">Hi, <?php echo escapeHtml($user["name"] ?? $user["nickname"] ?? 'there') ?></span>
       <?php if ($_ENV["AUTH_TYPE"] !== "mock") : ?>
-        <button type="submit" form="logout-form" class="subitem" id="logout-button">Log out</button>
+        <button type="submit" form="logout-form" class="adminbar-logout" id="logout-button">Log out</button>
       <?php endif; ?>
     </span>
   </div>

@@ -1,26 +1,31 @@
-const urlElement = document.getElementById("urlLink") as HTMLElement | null;
+import { bindCopyButtons } from "./lib/copy";
+import { loadTextPreview } from "./lib/textPreview";
 
-if (urlElement instanceof HTMLAnchorElement) {
-  const shownUrl = new URL(urlElement.href);
-  const showUrl = (url: string) => {
-    urlElement.innerText = url;
-  };
+bindCopyButtons();
 
-  // Remove the protocol and optionally a trailing slash
-  showUrl(
-    shownUrl
-      .toString()
-      .replace(/https?:\/\//, "")
-      .replace(/\/$/, ""),
+// A text clip shows its text in place of the file card once it has loaded.
+const textClip = document.getElementById("textClip");
+if (textClip) showTextClip(textClip);
+
+async function showTextClip(card: HTMLElement) {
+  const preview = await loadTextPreview(
+    card.dataset.textSrc!,
+    Number(card.dataset.textLimit),
   );
+  if (!preview) return;
 
-  const defaultFilesEndpoint = "files.interclip.app";
-
-  if (shownUrl.hostname === defaultFilesEndpoint) {
-    const fileNamePart = shownUrl.pathname.split("/").at(-1);
-    if (fileNamePart) {
-      showUrl(decodeURIComponent(fileNamePart));
-      document.getElementById("clipType")!.innerText = "file";
-    }
+  card.querySelector("textarea")!.value = preview.text;
+  const copy = card.querySelector<HTMLButtonElement>("[data-text-copy]")!;
+  if (preview.truncated) {
+    // Copying part of the text would pass for all of it.
+    copy.remove();
+    card.querySelector<HTMLElement>("[data-text-truncated]")!.hidden = false;
+    card
+      .querySelector("[data-text-download]")!
+      .classList.add("button--primary");
+  } else {
+    copy.dataset.copy = preview.text;
   }
+  card.hidden = false;
+  document.getElementById("clipCard")!.hidden = true;
 }
